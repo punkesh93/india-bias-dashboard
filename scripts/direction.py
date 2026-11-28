@@ -1,6 +1,8 @@
-"""Sensex bias: after the first hour (10:15), what did Sensex do on past days with the same situation?
-Says Lean UP / Lean DOWN only when the edge is real (>=40 cases, |z|>=2, same side in both halves)."""
+"""Market phase (AMD) for Sensex/Nifty/Bank Nifty + Sensex bias after 10:15.
+AMD is mapped only onto proven behaviour: first-hour sweep + rejection (manipulation), back inside (distribution),
+held break (expansion). Bias says Lean UP/DOWN only with >=40 cases, |z|>=2 and the same side in both halves."""
 import math
+import re
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
@@ -24,6 +26,15 @@ LABEL_HI = {"trap_pdh": "Kal ke high pe trap 🪤 (upar sweep, wapas andar close
 BIAS_HI = {"Lean UP": "Lean UP ⬆️", "Lean DOWN": "Lean DOWN ⬇️", "No clear edge": "No clear edge ↔️"}
 
 
+def f(x):
+    if x is None:
+        return "-"
+    s = f"{abs(x):.0f}"
+    if len(s) > 3:
+        s = re.sub(r"(\d)(?=(\d\d)+$)", r"\1,", s[:-3]) + "," + s[-3:]
+    return ("-" if x < 0 else "") + s
+
+
 def classify(o, h, l, c, pdh, pdl):
     up, dn = h > pdh, l < pdl
     if up and not dn:
@@ -40,11 +51,11 @@ def history():
         if len(g) < 5:
             continue
         if prev is not None:
-            f, rest = g.iloc[0], g.iloc[1:]
-            st = classify(f["o"], f["h"], f["l"], f["c"], prev["h"].max(), prev["l"].min())
+            fr, rest = g.iloc[0], g.iloc[1:]
+            st = classify(fr["o"], fr["h"], fr["l"], fr["c"], prev["h"].max(), prev["l"].min())
             close = g["c"].iloc[-1]
-            rows.append({"date": k, "state": st, "up": bool(close > f["c"]), "mv": (close / f["c"] - 1) * 100,
-                         "hi": (rest["h"].max() / f["c"] - 1) * 100, "lo": (rest["l"].min() / f["c"] - 1) * 100})
+            rows.append({"date": k, "state": st, "up": bool(close > fr["c"]), "mv": (close / fr["c"] - 1) * 100,
+                         "hi": (rest["h"].max() / fr["c"] - 1) * 100, "lo": (rest["l"].min() / fr["c"] - 1) * 100})
         prev = g
     return pd.DataFrame(rows)
 
@@ -77,9 +88,8 @@ def preopen():
             "high70": round(c + float(up.quantile(0.7)) * a), "low70": round(c - float(dn.quantile(0.7)) * a)}
 
 
-def today(tbl):
-    T = ((load("traps.json", {}) or {}).get("instruments") or {}).get("SENSEX") or {}
-    d = T.get("daily") or {}
+def sensex_today(tbl, T):
+    d = ((T.get("instruments") or {}).get("SENSEX") or {}).get("daily") or {}
     td = (((load("intraday.json", {}) or {}).get("instruments") or {}).get("SENSEX") or {}).get("today") or {}
     if not d or d.get("kind") in (None, "pending"):
         return {"phase": "pre-open", "date": d.get("date")}
@@ -99,17 +109,67 @@ def today(tbl):
             "outcome": None if not d.get("complete") or not fc else ("UP" if d.get("close", 0) > fc else "DOWN")}
 
 
+def amd(x, S, weekly=False):
+    if not x:
+        return None
+    hi_k, lo_k = ("pwh", "pwl") if weekly else ("pdh", "pdl")
+    hi, lo = x.get(hi_k), x.get(lo_k)
+    k, side = x.get("kind"), x.get("side")
+    up_side = side in ("PDH", "PWH")
+    lvl = hi if up_side else lo
+    rej, brk = (S.get("weekly_rej", "61%"), S.get("weekly_brk", "33%")) if weekly else (S.get("daily_rej", "71%"), S.get("daily_brk", "26%"))
+    who, who_hi = ("the week's first day", "Week ke pehle din") if weekly else ("the first hour", "Pehle ghante")
+    rng_hi = "last week ki range" if weekly else "kal ki range"
+    unit, unit_hi = ("week", "hafte") if weekly else ("day", "din")
+    o = {"levels": {"above": hi, "below": lo}, "skip_m": False}
+    if k in (None, "pending"):
+        o.update(phase="Accumulation", step=1, title="Accumulation — waiting for the sweep", title_hi="Accumulation — sweep ka intezaar",
+                 line=f"Range {f(lo)}–{f(hi)}. Whichever side {who} sweeps and rejects is the manipulation.",
+                 line_hi=f"Range {f(lo)}–{f(hi)}. {who_hi} mein jo side sweep hoke wapas andar aaye, wahi manipulation.")
+    elif k == "inside":
+        o.update(phase="Accumulation", step=1, title="Accumulation — no manipulation yet", title_hi="Accumulation — abhi manipulation nahi",
+                 line=f"{who.capitalize()} stayed inside {f(lo)}–{f(hi)}. Liquidity rests on both sides; no trap so far.",
+                 line_hi=f"{who_hi} {rng_hi} ({f(lo)}–{f(hi)}) ke andar rahe. Liquidity dono side — abhi tak trap nahi.")
+    elif k == "rejection":
+        o.update(phase="Distribution", step=3, swept=lvl,
+                 title=f"Manipulation done ({'buy-side' if up_side else 'sell-side'} sweep) → Distribution",
+                 title_hi=f"Manipulation ✓ ({'upar' if up_side else 'neeche'} ke stop-loss liye) → Distribution",
+                 line=f"{who.capitalize()} ran {'above' if up_side else 'below'} {f(lvl)} and closed back inside. Historically the {unit} closed back inside {rej} of the time.",
+                 line_hi=f"{who_hi} ne {f(lvl)} ke {'upar' if up_side else 'neeche'} sweep karke wapas andar close kiya. Historically {rej} {unit_hi} range ke andar close.")
+    elif k == "held":
+        o.update(phase="Expansion", step=3, skip_m=True,
+                 title=f"No trap — real breakout {'up' if up_side else 'down'}", title_hi=f"Trap nahi — asli breakout {'upar ⬆️' if up_side else 'neeche ⬇️'}",
+                 line=f"{who.capitalize()} broke {f(lvl)} and held. Continuation is more common: only {brk} of such {unit}s closed back inside.",
+                 line_hi=f"{who_hi} ne {f(lvl)} toda aur hold kiya. Sirf {brk} aise {unit_hi} wapas andar close — continuation zyada common.")
+    else:
+        o.update(phase="Manipulation", step=2, title="Two-sided sweep — volatile", title_hi="Dono side sweep — volatile",
+                 line=f"{who.capitalize()} took both {f(hi)} and {f(lo)}. Direction unclear.",
+                 line_hi=f"{who_hi} ne {f(hi)} aur {f(lo)} dono tode. Direction clear nahi.")
+    done = x.get("complete") if not weekly else None
+    if x.get("side") and x.get("back_inside") is not None and (done or weekly):
+        o["result"] = ("range ke andar ✓" if x["back_inside"] else "range ke bahar ✗")
+    return o
+
+
 def main():
+    T = load("traps.json", {}) or {}
+    S = T.get("stats") or {}
     df = history()
     tbl = table(df)
+    phases = {}
+    for key, I in (T.get("instruments") or {}).items():
+        phases[key] = {"daily": amd(I.get("daily"), S), "weekly": amd(I.get("weekly"), S, weekly=True)}
     out = {"generated": now_ist(), "index": "SENSEX", "sample": f"{len(df)} sessions (2 years, hourly)",
-           "base_up": int(round(100 * df["up"].mean())), "today": today(tbl), "next": preopen(), "table": tbl}
+           "base_up": int(round(100 * df["up"].mean())), "today": sensex_today(tbl, T), "next": preopen(),
+           "table": tbl, "amd": phases}
     save("direction.json", out)
     print(f"Sensex bias table ({out['sample']}; all days: {out['base_up']}% closed above the 10:15 price)")
     for st, r in sorted(tbl.items(), key=lambda kv: -kv[1]["n"]):
         print(f"   {r['label']:58} n={r['n']:>3}  up {r['p_up']:>3}%  z {r['z']:+.1f}  halves {r['halves']}  -> {r['bias']}")
+    for key, p in phases.items():
+        print(f"{key:9} daily: {(p['daily'] or {}).get('title', '-')}  |  weekly: {(p['weekly'] or {}).get('title', '-')}")
     t = out["today"]
-    print(f"Today ({t.get('date')}, {t['phase']}): {t.get('label', '-')} -> {t.get('bias', '-')}")
+    print(f"Sensex today ({t.get('date')}, {t['phase']}): {t.get('label', '-')} -> {t.get('bias', '-')}")
     print(f"Next session 70% range: low > {out['next']['low70']:,}  high < {out['next']['high70']:,}")
 
 

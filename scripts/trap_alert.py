@@ -78,7 +78,9 @@ def main():
     dt = dj.get("today") or {}
     if dt.get("date") == today and dt.get("phase") in ("after-first-hour", "closed"):
         hit = True
-        lines = [f"🧭 <b>Sensex bias (10:15 ke baad)</b>: <b>{dt['bias_hi']}</b>",
+        am = ((dj.get("amd") or {}).get("SENSEX") or {}).get("daily") or {}
+        lines = [f"🔄 <b>Sensex phase</b>: {am.get('title_hi', '-')}", am.get("line_hi", ""), "",
+                 f"🧭 <b>Bias (10:15 ke baad)</b>: <b>{dt['bias_hi']}</b>",
                  f"Situation: {dt['label_hi']}",
                  f"Pichhle {dt['n']} aise dinon mein: {dt['p_up']}% din 10:15 price se upar close, {100 - dt['p_up']}% neeche",
                  f"Baaki din ka range (70% din): {inr(dt['lo70'])} – {inr(dt['hi70'])}", ""] + lines

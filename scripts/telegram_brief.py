@@ -101,6 +101,9 @@ def main():
         nx = (load("direction.json", {}) or {}).get("next") or {}
         if nx.get("high70"):
             parts.append(f"🧭 Kal: direction 10:15 ke baad clear hogi (pre-open edge nahi). 70% din range: low {inr(nx['low70'])} ke upar, high {inr(nx['high70'])} ke neeche.")
+        tdy = [x for x in (K.get("levels") or []) if x["name"] in ("Today high", "Today low")]
+        if len(tdy) == 2:
+            parts.append(f"🔄 Kal ka AMD: aaj ka range {inr(tdy[1]['price'])}–{inr(tdy[0]['price'])} = accumulation zone. Pehle ghante mein jo side sweep hoke wapas andar aaye = manipulation.")
         F = K.get("focus") or {}
         fl = focus_line(F)
         if fl:

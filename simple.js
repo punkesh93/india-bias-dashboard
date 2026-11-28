@@ -83,11 +83,22 @@
     return l ? { close: l.c, chg: p ? (l.c / p.c - 1) * 100 : null, asof: l.t } : { close: T.close, chg: null, asof: T.asof };
   }
   function hero(px) {
-    return `<div class="s-card hero2 flat"><div class="s-h"><span class="pulse flat"></span>${esc(NAME[key])} · Market map</div>
+    const A = (D.dir && D.dir.amd && D.dir.amd[key]) || {};
+    const a = A.daily || {}, w = A.weekly || {};
+    const step = a.step || 1;
+    const cls = (i) => (i === 2 && a.skip_m ? "skip" : i < step ? "done" : i === step ? "now" : "");
+    const t = D.dir && D.dir.today;
+    const bias = key === "SENSEX" && t && t.phase !== "pre-open" && t.bias_hi
+      ? `<p class="body"><b>Bias (10:15 ke baad):</b> ${esc(t.bias_hi)} — pichhle ${t.n} aise dinon mein ${t.p_up}% din upar close. Range (70%): ${num(t.lo70)} – ${num(t.hi70)}.</p>`
+      : key === "SENSEX" && D.dir && D.dir.next ? `<p class="body"><b>Aaj ka 70% range:</b> ${num(D.dir.next.low70)} – ${num(D.dir.next.high70)}. Direction 10:15 ke baad.</p>` : "";
+    return `<div class="s-card hero2 flat"><div class="s-h"><span class="pulse flat"></span>${esc(NAME[key])} · Market phase</div>
       <div class="price-row"><span class="px">${num(px.close, 2)}</span>
         ${px.chg != null ? `<span class="chg ${px.chg >= 0 ? "up" : "down"}">${pct(px.chg)}</span>` : ""}
         <span class="asof">${esc(px.asof)} close</span></div>
-      <p class="lead">Yeh app direction predict nahi karta. 90+ tests ke baad sirf wahi dikhata hai jo Indian data mein proven hai — liquidity kahan hai, traps kab bante hain, aur price range mein kahan hai.</p></div>`;
+      <div class="amd"><span class="${cls(1)}">Accumulation</span><span class="${cls(2)}">Manipulation</span><span class="${cls(3)}">Distribution</span></div>
+      <div class="big-verdict flat" style="font-size:20px">${esc(a.title_hi || "—")}</div>
+      <p class="lead">${esc(a.line_hi || "")}${a.result ? ` Result: ${esc(a.result)}.` : ""}</p>${bias}
+      ${w.title_hi ? `<p class="hint"><b>Is week:</b> ${esc(w.title_hi)} — ${esc(w.line_hi || "")}${w.result ? ` (${esc(w.result)})` : ""}</p>` : ""}</div>`;
   }
   function trapDailyHi(d) {
     const s = S();
@@ -295,8 +306,8 @@
     $$(".mode button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
     $("#learnBtn").addEventListener("click", () => { learn = !learn; apply(); });
     renderIdx(); apply(false); watchPsub();
-    [D.traps, D.prices, D.poi, D.bt] = await Promise.all(
-      ["data/traps.json", "data/prices.json", "data/participant_oi.json", "data/backtest.json"].map(get));
+    [D.traps, D.prices, D.poi, D.bt, D.dir] = await Promise.all(
+      ["data/traps.json", "data/prices.json", "data/participant_oi.json", "data/backtest.json", "data/direction.json"].map(get));
     renderFresh(); renderSimple(); renderLearn(); setH(); window.MP_RENDER = renderSimple;
     let tries = 0; const t = setInterval(() => { tries++; if (syncPro() || tries > 25) clearInterval(t); }, 300);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
