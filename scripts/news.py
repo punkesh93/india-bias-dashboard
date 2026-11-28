@@ -1,5 +1,5 @@
-"""News context: Indian market + RBI + Fed/US rates + dollar/rupee + crude headlines from public RSS feeds and Yahoo.
-Stores headlines and links only."""
+"""News context: market-moving headlines only (Fed/US rates, dollar/rupee, RBI/India macro, FII flows, crude, global risk,
+India market wrap). Headlines + links only; tips, personal finance and IPO content excluded."""
 import html
 import re
 import urllib.request
@@ -15,19 +15,22 @@ FEEDS = [
     ("Moneycontrol", "india", "https://www.moneycontrol.com/rss/marketreports.xml"),
     ("Livemint", "india", "https://www.livemint.com/rss/markets"),
     ("RBI", "rbi", "https://www.rbi.org.in/pressreleases_rss.xml"),
-    ("Federal Reserve", "us", "https://www.federalreserve.gov/feeds/press_all.xml"),
+    ("Federal Reserve", "fed", "https://www.federalreserve.gov/feeds/press_all.xml"),
     ("CNBC Economy", "us", "https://www.cnbc.com/id/20910258/device/rss/rss.html"),
     ("CNBC Markets", "us", "https://www.cnbc.com/id/15839069/device/rss/rss.html"),
 ]
 YAHOO = [("^NSEI", "india"), ("DX-Y.NYB", "us"), ("INR=X", "us"), ("^TNX", "us")]
 TAGS = [
-    ("Fed / US rates", r"\bfed\b|fomc|powell|treasury|us yields?|rate cut|rate hike|payrolls|jobs report|\bcpi\b|us inflation"),
-    ("Dollar / Rupee", r"dollar|rupee|\binr\b|forex|currenc|dxy"),
-    ("RBI / India policy", r"\brbi\b|repo rate|monetary policy|\bmpc\b|\bsebi\b|union budget|\bgst\b"),
-    ("FII flows", r"\bfiis?\b|\bfpis?\b|foreign investor|foreign portfolio|outflow|inflow"),
-    ("Crude / commodities", r"crude|\boil\b|brent|opec|\bgold\b"),
-    ("Global risk", r"tariff|\bwar\b|sanction|recession|geopolit|china"),
+    ("Fed / US rates", 5, r"\bfed\b|fomc|powell|federal reserve|treasury yields?|bond yields?|us yields?|rate cuts?|rate hikes?|interest rates?|payrolls|jobs report|\bcpi\b|\bpce\b|us inflation"),
+    ("Dollar / Rupee", 5, r"\bdollar\b|\brupee\b|\binr\b|forex|\bdxy\b"),
+    ("RBI / India macro", 4, r"\brbi\b|repo rate|monetary policy|\bmpc\b|india'?s? (gdp|inflation|growth)|retail inflation|\bwpi\b|fiscal deficit|current account"),
+    ("FII flows", 4, r"\bfiis?\b|\bfpis?\b|foreign investors?|foreign portfolio|foreign funds?"),
+    ("Crude oil", 3, r"\bcrude\b|oil prices?|\bbrent\b|\bopec\b"),
+    ("Global risk", 3, r"tariffs?|\bwar\b|sanctions?|recession|geopolit|wall street|global markets?|nasdaq|s&p 500|dow jones"),
 ]
+INDIA_MKT = r"\bsensex\b|\bnifty\b|bank nifty|dalal street|closing bell|opening bell|market (today|outlook|week)|week ahead"
+EXCLUDE = r"money festival|should you buy|stocks? to (buy|watch)|buy or sell|check targets?|target price|price targets?|multibagger|\bipo\b|\bgmp\b|\bloans?\b|jewell|personal finance|\btax\b|\bsip\b|credit card|insurance|real estate|gold rates?|silver rates?|investing rules|retire|horoscope|quiz"
+FED_POLICY = r"fomc|monetary policy|federal funds|minutes|discount rate|economic projections|powell|speech|testimony|statement"
 
 
 def to_iso(s):
@@ -82,6 +85,26 @@ def yahoo(sym, group):
     return out
 
 
+def classify(x):
+    t = x["title"]
+    if re.search(EXCLUDE, t, re.I):
+        return None
+    if x["group"] == "fed" and not re.search(FED_POLICY, t, re.I):
+        return None
+    tags = [(name, w) for name, w, rx in TAGS if re.search(rx, t, re.I)]
+    if x["group"] == "fed" and not tags:
+        tags = [("Fed / US rates", 5)]
+    if x["group"] == "rbi" and not tags:
+        tags = [("RBI / India macro", 4)]
+    if not tags and x["group"] == "india" and re.search(INDIA_MKT, t, re.I):
+        tags = [("India markets", 2)]
+    if not tags:
+        return None
+    x["tags"] = [n for n, _ in tags]
+    x["w"] = max(w for _, w in tags)
+    return x
+
+
 def main():
     items, ok, failed = [], [], []
     for name, group, url in FEEDS:
@@ -91,7 +114,7 @@ def main():
             ok.append(f"{name} ({len(got)})")
         except Exception as e:
             failed.append(name)
-            print(f"   news: {name} failed ({str(e)[:80]})")
+            print(f"   news: {name} failed ({str(e)[:60]})")
     for sym, group in YAHOO:
         try:
             got = yahoo(sym, group)
@@ -99,7 +122,7 @@ def main():
             ok.append(f"Yahoo {sym} ({len(got)})")
         except Exception as e:
             failed.append(f"Yahoo {sym}")
-            print(f"   news: Yahoo {sym} failed ({str(e)[:80]})")
+            print(f"   news: Yahoo {sym} failed ({str(e)[:60]})")
     cutoff = (datetime.now(IST) - timedelta(hours=36)).isoformat(timespec="minutes")
     seen, out = set(), []
     for x in sorted([i for i in items if i["time"] and i["time"] >= cutoff], key=lambda i: i["time"], reverse=True):
@@ -107,18 +130,11 @@ def main():
         if k in seen:
             continue
         seen.add(k)
-        tags = [t for t, rx in TAGS if re.search(rx, x["title"], re.I)]
-        if not tags and x["group"] == "india":
-            tags = ["India markets"]
-        if not tags and x["group"] == "rbi":
-            tags = ["RBI / India policy"]
-        if not tags and x["source"] == "Federal Reserve":
-            tags = ["Fed / US rates"]
-        if tags:
-            x["tags"] = tags
-            out.append(x)
+        y = classify(x)
+        if y:
+            out.append(y)
     save("news.json", {"generated": now_ist(), "sources": ok, "failed": failed, "items": out[:60]})
-    print(f"news: {len(out[:60])} headlines kept from {len(ok)} sources ({len(failed)} unavailable)")
+    print(f"news: {len(out[:60])} market-moving headlines from {len(ok)} sources ({len(failed)} unavailable)")
 
 
 if __name__ == "__main__":

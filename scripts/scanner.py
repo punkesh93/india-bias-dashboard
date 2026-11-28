@@ -134,6 +134,27 @@ def main():
             print(f"scanner validation: daily {val['daily']}  weekly {val['weekly']}")
         except Exception as e:
             print(f"scanner validation failed: {e}")
+    if val and val.get("daily"):
+        try:
+            bt = load("backtest.json", {}) or {}
+            inst = bt.get("instruments", {}) or {}
+            tests = []
+            for k, lab, unit in (("daily", "Stocks: first-hour trap (49 large caps)", "day"),
+                                 ("weekly", "Stocks: weekly first-day trap (49 large caps)", "week")):
+                x = val[k]
+                tests.append({"id": f"stock_trap_{k}", "title": lab, "title_hi": "",
+                              "claim": f"After a sweep of the previous {'day' if k == 'daily' else 'week'}'s high/low that closes back inside, the {unit} closes back inside more often than when the break holds.",
+                              "verdict": "Holds" if x["verdict"] == "Holds" else "Doesn't hold",
+                              "summary": f"After a trap the {unit} closed back inside {x['rej']} ({x['rej_n']} cases) vs {x['brk']} when the break held ({x['brk_n']} cases); z {x['z']}, pooled across stocks.",
+                              "hi": "", "cols": ["Situation", "Cases", f"{unit.title()} closed back inside"],
+                              "rows": [["Rejection close", x["rej_n"], x["rej"]], ["Held beyond", x["brk_n"], x["brk"]]],
+                              "sample": "Current Nifty large caps; 2 years hourly (daily rule), 10 years daily (weekly rule). Stocks move together, so z is inflated; the effect size is the point."})
+            for key in ("SENSEX", "NIFTY", "BANKNIFTY"):
+                inst[key] = [t for t in inst.get(key, []) if not str(t.get("id", "")).startswith("stock_trap_")] + tests
+            bt["instruments"] = inst
+            save("backtest.json", bt)
+        except Exception as e:
+            print(f"stock tests not added: {e}")
     i15, d1 = batch(tick, "5d", "15m"), batch(tick, "3mo", "1d")
     rows = []
     for t in tick:

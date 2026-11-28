@@ -148,7 +148,7 @@ def weekly_trap(df):
         side, kind = "PWL", ("rejection" if f0.c > pwl else "held")
     if not first_done:
         kind = "pending"
-    level = pwh if side == "PWH" else pwl if side == "PWL" else None
+    level = round(pwh, 2) if side == "PWH" else round(pwl, 2) if side == "PWL" else None
     c = float(this.c.iloc[-1])
     back = None if level is None else (c < pwh if side == "PWH" else c > pwl)
     return {"week_start": this.index[0].strftime("%Y-%m-%d"), "kind": kind, "side": side, "level": level,

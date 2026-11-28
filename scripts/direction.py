@@ -162,6 +162,22 @@ def main():
     out = {"generated": now_ist(), "index": "SENSEX", "sample": f"{len(df)} sessions (2 years, hourly)",
            "base_up": int(round(100 * df["up"].mean())), "today": sensex_today(tbl, T), "next": preopen(),
            "table": tbl, "amd": phases}
+    log = load("bias_log.json", {}) or {}
+    ent = {e["date"]: e for e in log.get("entries", [])}
+    t = out["today"]
+    if t.get("phase") == "closed" and t.get("outcome"):
+        ent[t["date"]] = {"date": t["date"], "state": t["state"], "bias": t["bias"], "fh_close": t.get("fh_close"),
+                          "close": t.get("close"), "outcome": t["outcome"]}
+    entries = sorted(ent.values(), key=lambda e: e["date"])
+    save("bias_log.json", {"since": log.get("since") or now_ist()[:10], "entries": entries})
+    live = {}
+    for e in entries:
+        s = live.setdefault(e["state"], {"n": 0, "down": 0})
+        s["n"] += 1
+        s["down"] += e["outcome"] == "DOWN"
+    out["live"] = {k: {"n": v["n"], "down": v["down"], "label": LABEL[k], "label_hi": LABEL_HI[k]} for k, v in live.items()}
+    out["live_since"] = log.get("since") or now_ist()[:10]
+    print(f"Live bias log: {len(entries)} days tracked since {out['live_since']}")
     save("direction.json", out)
     print(f"Sensex bias table ({out['sample']}; all days: {out['base_up']}% closed above the 10:15 price)")
     for st, r in sorted(tbl.items(), key=lambda kv: -kv[1]["n"]):

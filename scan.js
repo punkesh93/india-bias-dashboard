@@ -46,7 +46,7 @@
     const N = X.news;
     const head = `<div class="sec-head"><h2>News · context</h2><p>Latest headlines that move Indian markets — Fed and US rates, dollar/rupee, RBI, FII flows, crude, global risk, India markets. Headlines and links only. Context, not signals.</p></div>`;
     if (!N || !N.items || !N.items.length) { box.innerHTML = head + `<div class="card muted">No headlines yet.</div>`; return; }
-    const order = ["Fed / US rates", "Dollar / Rupee", "RBI / India policy", "FII flows", "Crude / commodities", "Global risk", "India markets"];
+    const order = ["Fed / US rates", "Dollar / Rupee", "RBI / India macro", "FII flows", "Crude oil", "Global risk", "India markets"];
     const groups = order.map((t) => [t, N.items.filter((x) => (x.tags || [])[0] === t).slice(0, 5)]).filter((g) => g[1].length);
     box.innerHTML = head + `<div class="bt-grid">${groups.map(([t, l]) => `<div class="card"><h3>${esc(t)}</h3>${l.map((x) =>
       `<div class="news-i"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source)} · ${ago(x.time)}</small></div>`).join("")}</div>`).join("")}</div>
@@ -66,7 +66,7 @@
       }
       const N = X.news;
       if (N && N.items && N.items.length) {
-        const top = N.items.filter((x) => (x.tags || [])[0] !== "India markets").slice(0, 5);
+        const top = N.items.filter((x) => (x.w || 0) >= 3).sort((a, b) => (b.w || 0) - (a.w || 0) || (a.time < b.time ? 1 : -1)).slice(0, 5);
         const L = top.length ? top : N.items.slice(0, 5);
         h += `<div class="s-card"><div class="s-h">Aaj ki khabar 📰 (context)</div>${L.map((x) =>
           `<div class="news-i"><span class="ntag">${esc((x.tags || [])[0] || "")}</span><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${esc(x.source)} · ${ago(x.time)}</small></div>`).join("")}

@@ -104,6 +104,11 @@ def main():
         tdy = [x for x in (K.get("levels") or []) if x["name"] in ("Today high", "Today low")]
         if len(tdy) == 2:
             parts.append(f"🔄 Kal ka AMD: aaj ka range {inr(tdy[1]['price'])}–{inr(tdy[0]['price'])} = accumulation zone. Pehle ghante mein jo side sweep hoke wapas andar aaye = manipulation.")
+        lv = (load("direction.json", {}) or {}).get("live") or {}
+        if lv:
+            tot = sum(v["n"] for v in lv.values())
+            watch = [f"{'Trap@high' if k == 'trap_pdh' else 'Breakdown hold'}: {v['down']}/{v['n']} neeche close" for k, v in lv.items() if k in ("trap_pdh", "held_down")]
+            parts.append(f"📒 Live bias record: {tot} din tracked" + (" · " + " · ".join(watch) if watch else ""))
         F = K.get("focus") or {}
         fl = focus_line(F)
         if fl:
@@ -125,8 +130,7 @@ def main():
             d = K2.get("daily") or {}
             parts.append(f"<b>{NAMES[key]}</b> {inr(c, 2)} ({chg:+.2f}%) · {LAB.get(d.get('kind'), '-')} · focus {focus_line(K2.get('focus'), short=True)}")
     N = load("news.json", {}) or {}
-    MAC = {"Fed / US rates", "Dollar / Rupee", "RBI / India policy", "FII flows", "Crude / commodities"}
-    top = [x for x in N.get("items", []) if set(x.get("tags", [])) & MAC][:3]
+    top = sorted([x for x in N.get("items", []) if x.get("w", 0) >= 3], key=lambda x: (-x.get("w", 0), x.get("time") or ""))[:3]
     if top:
         parts += ["", "📰 Khabar (context):"] + [f'• <a href="{x["link"]}">{html.escape(x["title"])}</a> — {html.escape(x["source"])}' for x in top]
     parts += ["", f'🔗 <a href="{SITE}">Full market map dekho</a>', "<i>Sirf education · koi buy/sell advice ya prediction nahi</i>"]
