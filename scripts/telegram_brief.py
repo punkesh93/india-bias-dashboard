@@ -98,6 +98,9 @@ def main():
         c, chg = px(prices, "SENSEX")
         if c:
             parts.append(f"<b>Sensex</b> {inr(c, 2)} ({chg:+.2f}%)")
+        nx = (load("direction.json", {}) or {}).get("next") or {}
+        if nx.get("high70"):
+            parts.append(f"🧭 Kal: direction 10:15 ke baad clear hogi (pre-open edge nahi). 70% din range: low {inr(nx['low70'])} ke upar, high {inr(nx['high70'])} ke neeche.")
         F = K.get("focus") or {}
         fl = focus_line(F)
         if fl:

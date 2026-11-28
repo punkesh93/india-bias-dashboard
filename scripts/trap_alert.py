@@ -74,6 +74,14 @@ def main():
         lines.append("🪤 <b>Stocks trap</b>: " + ", ".join(st_traps[:10]))
     if st_held:
         lines.append("🚀 <b>Stocks breakout hold</b>: " + ", ".join(st_held[:10]))
+    dj = load("direction.json", {}) or {}
+    dt = dj.get("today") or {}
+    if dt.get("date") == today and dt.get("phase") in ("after-first-hour", "closed"):
+        hit = True
+        lines = [f"🧭 <b>Sensex bias (10:15 ke baad)</b>: <b>{dt['bias_hi']}</b>",
+                 f"Situation: {dt['label_hi']}",
+                 f"Pichhle {dt['n']} aise dinon mein: {dt['p_up']}% din 10:15 price se upar close, {100 - dt['p_up']}% neeche",
+                 f"Baaki din ka range (70% din): {inr(dt['lo70'])} – {inr(dt['hi70'])}", ""] + lines
     if not hit and not force:
         print("No first-hour trap today - nothing sent.")
         return
