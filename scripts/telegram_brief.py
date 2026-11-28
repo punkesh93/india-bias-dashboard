@@ -130,7 +130,7 @@ def main():
             d = K2.get("daily") or {}
             parts.append(f"<b>{NAMES[key]}</b> {inr(c, 2)} ({chg:+.2f}%) · {LAB.get(d.get('kind'), '-')} · focus {focus_line(K2.get('focus'), short=True)}")
     N = load("news.json", {}) or {}
-    top = sorted([x for x in N.get("items", []) if x.get("w", 0) >= 3], key=lambda x: (-x.get("w", 0), x.get("time") or ""))[:3]
+    top = sorted(sorted([x for x in N.get("items", []) if x.get("w", 0) >= 3], key=lambda x: x.get("time") or "", reverse=True), key=lambda x: -x.get("w", 0))[:3]
     if top:
         parts += ["", "📰 Khabar (context):"] + [f'• <a href="{x["link"]}">{html.escape(x["title"])}</a> — {html.escape(x["source"])}' for x in top]
     parts += ["", f'🔗 <a href="{SITE}">Full market map dekho</a>', "<i>Sirf education · koi buy/sell advice ya prediction nahi</i>"]

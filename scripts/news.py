@@ -21,8 +21,8 @@ FEEDS = [
 ]
 YAHOO = [("^NSEI", "india"), ("DX-Y.NYB", "us"), ("INR=X", "us"), ("^TNX", "us")]
 TAGS = [
-    ("Fed / US rates", 5, r"\bfed\b|fomc|powell|federal reserve|treasury yields?|bond yields?|us yields?|rate cuts?|rate hikes?|interest rates?|payrolls|jobs report|\bcpi\b|\bpce\b|us inflation"),
-    ("Dollar / Rupee", 5, r"\bdollar\b|\brupee\b|\binr\b|forex|\bdxy\b"),
+    ("Fed / US rates", 5, r"\bfed\b|fomc|powell|federal reserve|(us|u\.s\.|treasury) (bond )?yields?|treasuries|rate cuts?|rate hikes?|payrolls|jobs report|\bcpi\b|\bpce\b|us inflation"),
+    ("Dollar / Rupee", 5, r"(?<![-\w])dollar\b|\brupee\b|\binr\b|forex|\bdxy\b"),
     ("RBI / India macro", 4, r"\brbi\b|repo rate|monetary policy|\bmpc\b|india'?s? (gdp|inflation|growth)|retail inflation|\bwpi\b|fiscal deficit|current account"),
     ("FII flows", 4, r"\bfiis?\b|\bfpis?\b|foreign investors?|foreign portfolio|foreign funds?"),
     ("Crude oil", 3, r"\bcrude\b|oil prices?|\bbrent\b|\bopec\b"),
@@ -91,7 +91,12 @@ def classify(x):
         return None
     if x["group"] == "fed" and not re.search(FED_POLICY, t, re.I):
         return None
+    if x["group"] == "rbi" and re.search(r"auction|treasury bills?|money market operations|\bvrrr?\b|government stock|state government securities|underwriting|penalty|imposes|cancels|licen[cs]e|directions under", t, re.I):
+        return None
     tags = [(name, w) for name, w, rx in TAGS if re.search(rx, t, re.I)]
+    if re.search(r"canad|australia|aussie|new zealand|kiwi|eurozone|\becb\b|bank of england|\bboe\b|\bboj\b|japan|swiss|sterling|\byen\b|\beuro\b", t, re.I) \
+            and not re.search(r"\bfed\b|fomc|powell|federal reserve|\bus\b|u\.s\.|treasur|wall street|rupee|india", t, re.I):
+        tags = [(n, w) for n, w in tags if n not in ("Fed / US rates", "Dollar / Rupee")]
     if x["group"] == "fed" and not tags:
         tags = [("Fed / US rates", 5)]
     if x["group"] == "rbi" and not tags:
