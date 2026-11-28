@@ -215,7 +215,7 @@
       + levelsCard(T)
       + `<div class="s-grid">${structureCard(T)}${bigCard(T)}</div>`
       + `<div class="s-grid">${posCard()}${notesCard()}</div>`
-      + provenCard()
+      + (window.MP_SCAN ? window.MP_SCAN.simple() : "") + provenCard()
       + `<button class="cta" id="goPro">Full map dekho → Pro mode</button>` + DISC_HI;
     $("#goPro").onclick = () => setMode("pro");
   }
@@ -297,7 +297,7 @@
     renderIdx(); apply(false); watchPsub();
     [D.traps, D.prices, D.poi, D.bt] = await Promise.all(
       ["data/traps.json", "data/prices.json", "data/participant_oi.json", "data/backtest.json"].map(get));
-    renderFresh(); renderSimple(); renderLearn(); setH();
+    renderFresh(); renderSimple(); renderLearn(); setH(); window.MP_RENDER = renderSimple;
     let tries = 0; const t = setInterval(() => { tries++; if (syncPro() || tries > 25) clearInterval(t); }, 300);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   })();

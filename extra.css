@@ -55,3 +55,12 @@ ul.plain li { margin: 6px 0; }
 .ctx-wrap { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; padding: 2px 14px 14px; background: rgba(255,255,255,.015); }
 .ctx-wrap > summary { cursor: pointer; padding: 12px 0; color: var(--soft); font-weight: 600; font-size: 14px; }
 .ctx-wrap[open] > summary { margin-bottom: 6px; }
+
+
+/* v11 scanner + news */
+.news-i { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.4; }
+.news-i:first-of-type { border-top: 0; }
+.news-i a { color: var(--text); text-decoration: none; }
+.news-i a:hover { text-decoration: underline; }
+.news-i small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+.ntag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(139,156,255,.14); color: #a5b4fc; margin: 0 6px 3px 0; }

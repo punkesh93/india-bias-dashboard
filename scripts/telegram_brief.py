@@ -1,4 +1,5 @@
 """Evening Market Pulse brief: focus levels, traps, range meaning. No buy/sell, no forecasts."""
+import html
 import json
 import os
 import re
@@ -117,6 +118,11 @@ def main():
         if K2 and c:
             d = K2.get("daily") or {}
             parts.append(f"<b>{NAMES[key]}</b> {inr(c, 2)} ({chg:+.2f}%) · {LAB.get(d.get('kind'), '-')} · focus {focus_line(K2.get('focus'), short=True)}")
+    N = load("news.json", {}) or {}
+    MAC = {"Fed / US rates", "Dollar / Rupee", "RBI / India policy", "FII flows", "Crude / commodities"}
+    top = [x for x in N.get("items", []) if set(x.get("tags", [])) & MAC][:3]
+    if top:
+        parts += ["", "📰 Khabar (context):"] + [f'• <a href="{x["link"]}">{html.escape(x["title"])}</a> — {html.escape(x["source"])}' for x in top]
     parts += ["", f'🔗 <a href="{SITE}">Full market map dekho</a>', "<i>Sirf education · koi buy/sell advice ya prediction nahi</i>"]
     send("\n".join(parts))
 

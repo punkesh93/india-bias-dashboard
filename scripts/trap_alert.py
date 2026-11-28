@@ -65,6 +65,15 @@ def main():
             lines.append(f"🚀 <b>{NAMES[key]}</b>: kal ka {side} {inr(d.get('level'))} toota aur beyond hold kiya — trap nahi ({rng})")
         elif force:
             lines.append(f"• <b>{NAMES[key]}</b>: {'koi opening sweep nahi' if k == 'inside' else (k or 'no data')} ({rng})")
+    sc = load("scan.json", {}) or {}
+    srows = [r for r in sc.get("rows", []) if (r.get("daily") or {}).get("date") == today]
+    st_traps = [f"{r['sym']} ({r['daily'].get('side')})" for r in srows if r["daily"].get("kind") == "rejection"]
+    st_held = [f"{r['sym']} ({r['daily'].get('side')})" for r in srows if r["daily"].get("kind") == "held"]
+    if st_traps:
+        hit = True
+        lines.append("🪤 <b>Stocks trap</b>: " + ", ".join(st_traps[:10]))
+    if st_held:
+        lines.append("🚀 <b>Stocks breakout hold</b>: " + ", ".join(st_held[:10]))
     if not hit and not force:
         print("No first-hour trap today - nothing sent.")
         return

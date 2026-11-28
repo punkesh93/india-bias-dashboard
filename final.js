@@ -126,7 +126,7 @@
     const ps = document.querySelector(".psub");
     if (!ps) return;
     ps.querySelectorAll("a").forEach((a) => { const t = document.querySelector(a.getAttribute("href")); if (!t || t.hidden) a.remove(); });
-    ["#ctx", "#backtest", "#intraday", "#levels", "#trapwatch"].forEach((h) => { const a = ps.querySelector(`a[href="${h}"]`); if (a) ps.prepend(a); });
+    ["#ctx", "#backtest", "#news", "#intraday", "#scanner", "#levels", "#trapwatch"].forEach((h) => { const a = ps.querySelector(`a[href="${h}"]`); if (a) ps.prepend(a); });
     const lv = ps.querySelector('a[href="#levels"]'); if (lv) lv.textContent = "Focus";
   }
 
@@ -135,8 +135,8 @@
     if (!tw || $("#ctx")) return;
     const parent = tw.parentNode;
     const first = parent.querySelector(":scope > section:not([hidden])");
-    ["#trapwatch", "#levels", "#intraday", "#backtest"].forEach((id) => { const s = $(id); if (s && first && s !== first) parent.insertBefore(s, first); });
-    const keep = ["trapwatch", "levels", "intraday", "backtest"];
+    ["#trapwatch", "#levels", "#scanner", "#intraday", "#news", "#backtest"].forEach((id) => { const s = $(id); if (s && first && s !== first) parent.insertBefore(s, first); });
+    const keep = ["trapwatch", "levels", "scanner", "intraday", "news", "backtest"];
     const ctx = Array.from(parent.querySelectorAll(":scope > section")).filter((s) => !s.hidden && !keep.includes(s.id));
     if (!ctx.length) return;
     const d = document.createElement("details");
