@@ -88,6 +88,8 @@
     const step = a.step || 1;
     const cls = (i) => (i === 2 && a.skip_m ? "skip" : i < step ? "done" : i === step ? "now" : "");
     const t = D.dir && D.dir.today;
+    const wl = key === "SENSEX" && D.dir && D.dir.watch && t && t.phase !== "pre-open"
+      ? D.dir.watch.map((w) => `<p class="hint">👀 <b>Watch (proven nahi):</b> ${esc(w.title_hi)} → historically ${w.hist_pct}% din ${w.dir === "DOWN" ? "neeche" : "upar"} close (${w.hist_n} din)</p>`).join("") : "";
     const bias = key === "SENSEX" && t && t.phase !== "pre-open" && t.bias_hi
       ? `<p class="body"><b>Bias (10:15 ke baad):</b> ${esc(t.bias_hi)} — pichhle ${t.n} aise dinon mein ${t.p_up}% din upar close. Range (70%): ${num(t.lo70)} – ${num(t.hi70)}.</p>`
       : key === "SENSEX" && D.dir && D.dir.next ? `<p class="body"><b>Aaj ka 70% range:</b> ${num(D.dir.next.low70)} – ${num(D.dir.next.high70)}. Direction 10:15 ke baad.</p>` : "";
@@ -97,7 +99,7 @@
         <span class="asof">${esc(px.asof)} close</span></div>
       <div class="amd"><span class="${cls(1)}">Accumulation</span><span class="${cls(2)}">Manipulation</span><span class="${cls(3)}">Distribution</span></div>
       <div class="big-verdict flat" style="font-size:20px">${esc(a.title_hi || "—")}</div>
-      <p class="lead">${esc(a.line_hi || "")}${a.result ? ` Result: ${esc(a.result)}.` : ""}</p>${bias}
+      <p class="lead">${esc(a.line_hi || "")}${a.result ? ` Result: ${esc(a.result)}.` : ""}</p>${bias}${wl}
       ${w.title_hi ? `<p class="hint"><b>Is week:</b> ${esc(w.title_hi)} — ${esc(w.line_hi || "")}${w.result ? ` (${esc(w.result)})` : ""}</p>` : ""}</div>`;
   }
   function trapDailyHi(d) {

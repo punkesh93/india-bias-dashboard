@@ -162,11 +162,37 @@ def main():
     out = {"generated": now_ist(), "index": "SENSEX", "sample": f"{len(df)} sessions (2 years, hourly)",
            "base_up": int(round(100 * df["up"].mean())), "today": sensex_today(tbl, T), "next": preopen(),
            "table": tbl, "amd": phases}
+    # ---- WATCH signals: frozen 2026-11-28 from the in-sample near-misses; judged only on live data from now on ----
+    WATCH = {
+        "w_smt_high": ("DOWN", "SMT at yesterday's high (Sensex swept it, 3 or fewer heavyweights did)", "SMT: Sensex ne kal ka high sweep kiya, bade stocks ne nahi", 66, 29),
+        "w_heavy_down": ("DOWN", "3+ heavyweights held below yesterday's low", "3+ bade stocks kal ke low ke neeche hold", 59, 116),
+        "w_trap_high": ("DOWN", "Sensex trap at yesterday's high", "Sensex: kal ke high pe trap", 58, 97),
+        "w_break_down": ("DOWN", "Sensex breakdown below yesterday's low held", "Sensex: kal ke low ke neeche breakdown hold", 57, 159),
+        "w_heavy_up": ("UP", "3+ heavyweights held above yesterday's high", "3+ bade stocks kal ke high ke upar hold", 57, 135),
+    }
+    t = out["today"]
+    ht = (load("heavy.json", {}) or {}).get("today") or {}
+    fired = []
+    if t.get("phase") in ("after-first-hour", "closed"):
+        if t.get("state") == "trap_pdh":
+            fired.append("w_trap_high")
+        if t.get("state") == "held_down":
+            fired.append("w_break_down")
+        if ht.get("date") == t.get("date") and ht.get("n"):
+            if ht.get("down", 0) >= 3 and ht.get("up", 0) == 0:
+                fired.append("w_heavy_down")
+            if ht.get("up", 0) >= 3 and ht.get("down", 0) == 0:
+                fired.append("w_heavy_up")
+            if ht.get("sx_sw_h") and not ht.get("sx_sw_l") and ht.get("h_conf", 99) <= 3:
+                fired.append("w_smt_high")
+    out["watch_ids"] = fired
+    out["watch"] = [{"id": w, "dir": WATCH[w][0], "title": WATCH[w][1], "title_hi": WATCH[w][2], "hist_pct": WATCH[w][3], "hist_n": WATCH[w][4]} for w in fired]
+    out["watch_frozen"] = "2026-11-28"
     log = load("bias_log.json", {}) or {}
     ent = {e["date"]: e for e in log.get("entries", [])}
     t = out["today"]
     if t.get("phase") == "closed" and t.get("outcome"):
-        ent[t["date"]] = {"date": t["date"], "state": t["state"], "bias": t["bias"], "fh_close": t.get("fh_close"),
+        ent[t["date"]] = {"date": t["date"], "state": t["state"], "bias": t["bias"], "watch": out.get("watch_ids", []), "fh_close": t.get("fh_close"),
                           "close": t.get("close"), "outcome": t["outcome"]}
     entries = sorted(ent.values(), key=lambda e: e["date"])
     save("bias_log.json", {"since": log.get("since") or now_ist()[:10], "entries": entries})
@@ -176,6 +202,13 @@ def main():
         s["n"] += 1
         s["down"] += e["outcome"] == "DOWN"
     out["live"] = {k: {"n": v["n"], "down": v["down"], "label": LABEL[k], "label_hi": LABEL_HI[k]} for k, v in live.items()}
+    wl = {}
+    for e in entries:
+        for w in e.get("watch", []):
+            s = wl.setdefault(w, {"n": 0, "hit": 0})
+            s["n"] += 1
+            s["hit"] += e["outcome"] == WATCH.get(w, ("?",))[0]
+    out["watch_live"] = wl
     out["live_since"] = log.get("since") or now_ist()[:10]
     print(f"Live bias log: {len(entries)} days tracked since {out['live_since']}")
     save("direction.json", out)

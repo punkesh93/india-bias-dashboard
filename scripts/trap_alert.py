@@ -88,6 +88,12 @@ def main():
     ht = hv.get("today") or {}
     if ht.get("date") == today and ht.get("n"):
         lines.append(f"🏋️ <b>Sensex heavyweights</b>: {ht['green']}/{ht['n']} green · kal ke high ke upar hold {ht['up']} · low ke neeche {ht['down']} → {hv.get('lean_hi', 'No clear edge ↔️')}")
+    wlist = dj.get("watch") or []
+    if dt.get("date") == today and wlist:
+        wv = dj.get("watch_live") or {}
+        for w in wlist:
+            lv = wv.get(w["id"], {"n": 0, "hit": 0})
+            lines.append(f"👀 <b>Watch (proven nahi)</b>: {w['title_hi']} → historically {w['hist_pct']}% din {'neeche' if w['dir'] == 'DOWN' else 'upar'} close ({w['hist_n']} din) · live {lv['hit']}/{lv['n']}")
     if not hit and not force:
         print("No first-hour trap today - nothing sent.")
         return

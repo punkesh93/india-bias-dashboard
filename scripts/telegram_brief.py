@@ -109,6 +109,9 @@ def main():
             tot = sum(v["n"] for v in lv.values())
             watch = [f"{'Trap@high' if k == 'trap_pdh' else 'Breakdown hold'}: {v['down']}/{v['n']} neeche close" for k, v in lv.items() if k in ("trap_pdh", "held_down")]
             parts.append(f"📒 Live bias record: {tot} din tracked" + (" · " + " · ".join(watch) if watch else ""))
+        wlv = (load("direction.json", {}) or {}).get("watch_live") or {}
+        if wlv:
+            parts.append("👀 Watch signals live: " + " · ".join(f"{k.replace('w_', '')} {v['hit']}/{v['n']}" for k, v in wlv.items()))
         F = K.get("focus") or {}
         fl = focus_line(F)
         if fl:

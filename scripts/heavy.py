@@ -125,7 +125,7 @@ def main():
         elif fired:
             why = "Fired today (no edge): " + "; ".join(t["title"] for _, t in fired)
             why_hi = "Aaj bana (edge nahi): " + "; ".join(t["title_hi"] for _, t in fired)
-    today = {"date": row["date"], "n": row["n"], "green": row["green"], "up": row["ups"], "down": row["downs"], "rows": show} if row else {}
+    today = {"date": row["date"], "n": row["n"], "green": row["green"], "up": row["ups"], "down": row["downs"], "h_conf": row["h_conf"], "l_conf": row["l_conf"], "sx_sw_h": row["sx_sw_h"], "sx_sw_l": row["sx_sw_l"], "rows": show} if row else {}
     save("heavy.json", {"generated": now_ist(), "tested": tested, "list": HEAVY, "tests": tests, "today": today,
                         "lean": lean, "lean_hi": LEAN_HI[lean], "lean_why": why, "lean_why_hi": why_hi})
     if row:
