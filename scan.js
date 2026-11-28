@@ -20,10 +20,30 @@
     return `Tested on ${v.stocks} large caps. ${f(v.daily, "Daily")} ${v.weekly ? f(v.weekly, "Weekly") : ""} Stocks move together, so the bar is stricter (z ≥ 3).`;
   }
 
+  function heavyCard() {
+    const H = X.heavy;
+    if (!H || !H.today || !H.today.n) return "";
+    const t = H.today;
+    const rows = t.rows.map((r) => `<tr><td><b>${esc(r.sym)}</b></td><td>${r.green ? "🟢" : "🔴"}</td><td>${esc(r.sit)}</td><td>${pct(r.move)}</td></tr>`).join("");
+    const tests = (H.tests || []).map((x) => `<li>${esc(x.title)}: ${esc(x.summary || "")} — <b>${esc(x.bias)}</b></li>`).join("");
+    return `<div class="card" style="margin-bottom:12px"><h3>Top ${t.n} Sensex heavyweights · ${esc(t.date || "")}</h3>
+      <div class="ohlc"><span>Green first hour <b>${t.green}/${t.n}</b></span><span>Held above yesterday's high <b>${t.up}</b></span><span>Held below yesterday's low <b>${t.down}</b></span></div>
+      <p class="body"><b>Read: ${esc(H.lean || "No clear edge")}</b> — ${esc(H.lean_why || "")}</p>
+      <div class="scroll"><table class="bt-t"><tr><th>Stock</th><th>1st hour</th><th>Situation</th><th>Move</th></tr>${rows}</table></div>
+      <ul class="plain">${tests}</ul>
+      <p class="sub">Tested on 2 years of hourly data: does heavyweight confirmation or divergence at 10:15 say whether Sensex closes above or below its 10:15 price? A lean is shown only with ≥40 cases, |z| ≥ 2 and both halves agreeing.</p></div>`;
+  }
+  function heavySimple() {
+    const H = X.heavy, t = H.today;
+    return `<div class="s-card"><div class="s-h">Sensex heavyweights 🏋️ (pehla ghanta)</div>
+      <p class="body"><b>${t.green}/${t.n}</b> bade stocks green · kal ke high ke upar hold: <b>${t.up}</b> · kal ke low ke neeche hold: <b>${t.down}</b></p>
+      <p class="body"><b>${esc(H.lean_hi || "No clear edge ↔️")}</b> — ${esc(H.lean_why_hi || "")}</p>
+      <p class="hint">Sensex inhi stocks se chalta hai. Lean sirf tab dikhta hai jab 2 saal ke data mein clear edge mila ho.</p></div>`;
+  }
   function renderScanner() {
     const box = document.getElementById("scanner"); if (!box) return;
     const S = X.scan;
-    const head = `<div class="sec-head"><h2>Scanner · ${S ? S.scanned : 0} large caps</h2><p>The same liquidity-raid situations as Trap Watch, across Nifty large caps: first-hour sweep of yesterday's high/low (today) and first-day sweep of last week's high/low (this week).</p></div>`;
+    const head = `<div class="sec-head"><h2>Sensex heavyweights</h2><p>What Sensex's biggest stocks did in the first hour — do they confirm the index or diverge? The full large-cap list is folded below.</p></div>`;
     if (!S || !S.rows) { box.innerHTML = head + `<div class="card muted">Scanner data not built yet.</div>`; return; }
     const D = pick(S.rows, "daily"), W = pick(S.rows, "weekly");
     const dRow = (r) => { const d = r.daily, l = LAB[d.kind];
@@ -31,14 +51,14 @@
     const wRow = (r) => { const w = r.weekly, l = LAB[w.kind];
       return `<tr><td><b>${esc(r.sym)}</b></td><td><span class="trap-k ${l[1]}">${l[0]}</span></td><td>${SIDE[w.side] || "–"} ${num(w.level, 1)}</td><td>${num(w.close, 1)}</td><td>${w.back_inside ? "back inside" : "beyond"}</td></tr>`; };
     const any = S.rows.find((r) => r.daily && r.daily.date);
-    box.innerHTML = head + `<div class="ix-grid">
+    box.innerHTML = head + heavyCard() + `<details class="ctx-wrap"><summary>All ${S.scanned} large caps — first-hour and weekly sweeps</summary><div class="ix-grid">
       <div class="card"><h3>Today (first hour) · ${esc(any ? any.daily.date : "–")}</h3>${D.length
         ? `<div class="scroll"><table class="bt-t"><tr><th>Stock</th><th>Situation</th><th>Level</th><th>First hour</th><th>Move</th><th>Status</th></tr>${D.map(dRow).join("")}</table></div>`
         : `<p class="muted">No large cap swept yesterday's high/low in the first hour.</p>`}</div>
       <div class="card"><h3>This week (first day)</h3>${W.length
         ? `<div class="scroll"><table class="bt-t"><tr><th>Stock</th><th>Situation</th><th>Level</th><th>Close</th><th>Now</th></tr>${W.map(wRow).join("")}</table></div>`
         : `<p class="muted">No weekly sweeps this week.</p>`}</div>
-    </div><p class="sub" style="margin-top:8px">${esc(valText(S.validation))}</p>`;
+    </div><p class="sub" style="margin-top:8px">${esc(valText(S.validation))}</p></details>`;
   }
 
   function renderNews() {
@@ -57,7 +77,9 @@
     simple() {
       let h = "";
       const S = X.scan;
-      if (S && S.rows) {
+      if (X.heavy && X.heavy.today && X.heavy.today.n) {
+        h += heavySimple();
+      } else if (S && S.rows) {
         const D = pick(S.rows, "daily").slice(0, 6), v = S.validation && S.validation.daily;
         h += `<div class="s-card"><div class="s-h">Stocks scanner 🔎 (aaj ka first hour)</div>${D.length
           ? `<ul class="ticks">${D.map((r) => `<li><b>${esc(r.sym)}</b> — ${SIDE_HI[r.daily.side] || ""} ${num(r.daily.level, 1)} ${r.daily.kind === "rejection" ? "sweep + rejection 🪤" : "break + hold 🚀"}</li>`).join("")}</ul>`
@@ -77,7 +99,7 @@
   };
 
   (async function () {
-    [X.scan, X.news] = await Promise.all([get("data/scan.json"), get("data/news.json")]);
+    [X.scan, X.news, X.heavy] = await Promise.all([get("data/scan.json"), get("data/news.json"), get("data/heavy.json")]);
     renderScanner(); renderNews();
     if (window.MP_RENDER) window.MP_RENDER();
   })();

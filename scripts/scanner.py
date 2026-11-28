@@ -75,7 +75,7 @@ def daily_status(i15, d1):
     close = float(tb.c.iloc[-1])
     level = pdh if side == "PDH" else pdl if side == "PDL" else None
     return {**base, "kind": kind, "side": side, "level": None if level is None else round(level, 2),
-            "fh_high": round(hi, 2), "fh_low": round(lo, 2), "close": round(close, 2),
+            "fh_high": round(hi, 2), "fh_low": round(lo, 2), "fh_open": round(float(fh.o.iloc[0]), 2), "fh_close": round(cl, 2), "close": round(close, 2),
             "move": round((close / pc_ - 1) * 100, 2), "complete": tb.index[-1].strftime("%H:%M") >= "15:15",
             "back_inside": None if level is None else bool(close < pdh if side == "PDH" else close > pdl)}
 

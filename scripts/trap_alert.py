@@ -84,6 +84,10 @@ def main():
                  f"Situation: {dt['label_hi']}",
                  f"Pichhle {dt['n']} aise dinon mein: {dt['p_up']}% din 10:15 price se upar close, {100 - dt['p_up']}% neeche",
                  f"Baaki din ka range (70% din): {inr(dt['lo70'])} – {inr(dt['hi70'])}", ""] + lines
+    hv = load("heavy.json", {}) or {}
+    ht = hv.get("today") or {}
+    if ht.get("date") == today and ht.get("n"):
+        lines.append(f"🏋️ <b>Sensex heavyweights</b>: {ht['green']}/{ht['n']} green · kal ke high ke upar hold {ht['up']} · low ke neeche {ht['down']} → {hv.get('lean_hi', 'No clear edge ↔️')}")
     if not hit and not force:
         print("No first-hour trap today - nothing sent.")
         return
