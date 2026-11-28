@@ -1,0 +1,130 @@
+# Market Pulse — Project Handover (as of 28 Nov 2026)
+
+Read this first in any new chat. It is the single source of truth for what exists, why, and how to change it.
+
+## 1. Goal and owner
+- Owner: punkesh93. Day trader (~6 years), ICT concepts, trades **Sensex options** (Nifty, Bank Nifty secondary).
+- Goal: a simple daily tool that says **what the market is doing** (ICT Accumulation → Manipulation → Distribution), with
+  **honest odds** for Sensex direction and range. Long term: possibly a product for less-experienced traders.
+- Principle agreed after 120+ tests: **show only what is proven on Indian data; label everything else as context or "watch".**
+
+## 2. Owner preferences (keep these)
+- Step-by-step instructions with exact click paths; one Colab cell per change.
+- **Simple mode = easy Hinglish with English market terms** (Bullish/Bearish, Trap, Range, Stop-loss…). No heavy Hindi.
+- **Pro mode = English.** Mobile-first, no clutter, no horizontal scroll.
+- No buy/sell calls, **no trade levels** (entry/target/stop are switched off: `config.js showTradeLevels: false`).
+- Direction is the owner's main interest: show a lean **only** when the data passes the gate (section 7).
+- Keep **both apps** running for comparison: the GitHub Pages site (full detail) and a **Lovable** app (clean daily screen).
+
+## 3. Where things live
+- Repo (public): https://github.com/punkesh93/india-bias-dashboard
+- Website: https://punkesh93.github.io/india-bias-dashboard/
+- Data (read by both apps): https://punkesh93.github.io/india-bias-dashboard/data/<file>.json
+- Lovable app: "India Market Pulse" (reads traps.json + direction.json; layout/theme prompts given in chat).
+- Telegram bot: @ICTMarketPulseBot (owner's private chat). Secrets live only in GitHub/Colab secrets.
+- Secrets (names only): GitHub Actions → `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+  Colab → `GITHUB_TOKEN` (fine-grained, Contents read/write; **no workflow scope**), `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+
+## 4. Automation (GitHub Actions)
+- `.github/workflows/update.yml` — weekdays 20:15 IST (cron 45 14 * * 1-5) + Saturday 03:00 IST (30 21 * * 5):
+  fetch_cot → fetch_prices → fetch_nse (continue-on-error) → build_bias → build_story → **ict_engine**
+  (which calls `extras.run_all`: intraday_engine → backtest → robustness → positioning_study → **traps**
+  → traps calls scanner → heavy → news → direction) → commit data → **telegram_brief** (evening message).
+- `.github/workflows/trap.yml` — weekdays ~10:45 IST (cron 15 5 * * 1-5) + manual run:
+  fetch_prices → intraday_engine → traps (→ scanner, heavy, news, direction) → **trap_alert** (morning message) → commit data.
+  Manual runs set FORCE=1 (always sends).
+- Workflow files can only be edited in the GitHub web UI (Colab token has no workflow scope).
+
+## 5. Data sources
+- Yahoo Finance via yfinance (unofficial; sometimes down): ^BSESN, ^NSEI, ^NSEBANK, NIFTY_FIN_SERVICE.NS, ^INDIAVIX,
+  INR=X, DX-Y.NYB, ^TNX, Nifty large caps (*.NS). 15-min data only 60 days → archived daily in `data/intraday_hist/`.
+- NSE participant-wise OI (FII/DII/Client/Pro): daily file; history backfilled 2012→2025 in `participant_oi_hist.json`.
+- CFTC COT (Socrata 6dca-aqww), legacy futures-only commercials.
+- News RSS: ET Markets, Moneycontrol, Livemint, RBI, Federal Reserve, CNBC; + Yahoo news. Headlines + links only.
+- Licensing note: Yahoo/NSE data cannot be resold without a licence (matters only for a paid product).
+
+## 6. Code map
+Scripts (`scripts/`):
+- common.py (load/save/now_ist), fetch_*.py (data), nse_backfill.py (one-time history)
+- build_bias.py / build_story.py / ict_engine.py — legacy v1–v4 engines (their Pro sections are hidden; still run)
+- extras.py — runs the v5+ chain after ict_engine
+- intraday_engine.py (+ archive_intraday.py) — 15-min sessions, kill zones, PDH/PDL status → intraday.json
+- backtest.py, robustness.py, positioning_study.py — research tests → backtest.json (only "Holds" shown in app)
+- **traps.py** — Trap Watch (daily first-hour + weekly first-day), levels, structure, focus (via focus.py),
+  live trap log; then runs scanner, heavy, news, direction
+- focus.py — nearest untouched liquidity + volatility-calibrated touch chances (next day / 5 / 20 sessions), 1-year range
+- scanner.py — 49 large caps: daily/weekly trap situations; weekly-cached stock validation
+- heavy.py — top-10 Sensex heavyweights at 10:15 (confirmation/divergence), tested patterns (weekly cache)
+- news.py — market-moving headlines only, tagged + weighted (Fed/US rates 5, Dollar/Rupee 5, RBI/India macro 4,
+  FII 4, Crude 3, Global risk 3, India markets 2); excludes tips/IPO/personal finance; Fed = policy items only
+- **direction.py** — Sensex 10:15 situation → bias table (2y hourly), AMD phase for all 3 indices,
+  next-day 70% range, **Watch signals**, live bias log
+- telegram_brief.py (evening), trap_alert.py (morning)
+- research_v7.py … research_v10.py — one-off research (results in data/research_v*.json)
+
+Front-end (site): index.html, config.js (showTradeLevels false), simple.js (Simple mode, Learn, AMD hero),
+final.js (Pro: Trap Watch, Focus, cleanup/reorder, context fold), scan.js (Heavyweights/Scanner, News, Simple cards),
+pro_extra.js (Intraday + Proven), app.js/ict.js (legacy sections, hidden or folded), extra.css (all new styles),
+sw.js (network-first cache). Pro order: Trap Watch · Focus · Heavyweights · Intraday · News · Proven · Context (folded).
+
+Data files (`data/`): prices, cot, participant_oi(+_hist), intraday(+intraday_hist/*.csv), backtest, traps, trap_log,
+scan, heavy, news, direction, bias_log, research_v7..v10, legacy bias/story/ict.
+
+## 7. Research results (keep honest; this is the core knowledge)
+Method: non-overlapping samples or overlap-corrected stats; verdict Holds if z ≥ 2 (strong ≥ 3);
+direction lean only if **n ≥ 40, |z| ≥ 2, same side in both halves**; costs and halves for trade rules.
+
+PROVEN (shown as facts):
+1. Day's high or low forms in the first hour: Sensex 78%, Nifty 77% (random ≈ 27%). 15-min: 76–86%.
+2. Daily trap: first-hour sweep of PDH/PDL that closes back inside → day closes back inside 71% (Nifty 72%)
+   vs 26–27% when the break holds. Stocks (49 large caps, 2y): 70% vs 28%.
+3. Weekly trap: first-day sweep of last week's high/low + rejection → week closes back inside ~61–62% vs 33%
+   (since 2008). Stocks (10y): 64% vs 37%.
+4. Focus touch chances are well calibrated (v10: actual ≈ expected).
+Facts (descriptive): Sensex higher after 3/6/12 months 60/67/71% (avg +3.2/+6.8/+14.3%, since 1997);
+Nifty daily FVGs fill 31/43/49% within 5/20/60 days; FVG hold rate 1st touch 37%, 2nd 53%, 3rd+ 57%.
+
+NOT PROVEN / REJECTED (do not present as signals):
+weekday profiles (Tue/Wed lows), Tuesday reversal, Wednesday trend day, expiry-day volatility, monthly seasonality and
+Feb–May/Oct–Jan windows, "opening move is fake", opening sweep reversal (unconditional), opening rules as trades after
+costs, weekly trap as a trade, MSS+FVG setups, FII/retail/COT positioning (simple and ICT nodules/extremes),
+stock SMT relative strength, structure momentum, fib clustering and −1.5 projection, trap → opposite liquidity,
+equal highs/lows magnets, 1-year high magnet, premium/discount long-term (consistent but weak z 1.1–1.8),
+Sensex 10:15 bias table (all 6 situations ≈ coin flip), heavyweight patterns (all 6 no edge).
+
+## 8. Live tracking (out-of-sample, do not tune)
+- trap_log.json — every completed daily/weekly trap or held breakout + outcome (since 26 Nov 2026).
+- bias_log.json — each day's 10:15 Sensex situation, watch signals fired, and close vs 10:15 price (since 28 Nov 2026).
+- **WATCH signals frozen 2026-11-28** (in-sample near-misses; judged only on live data):
+  | id | direction | definition at 10:15 | in-sample |
+  |---|---|---|---|
+  | w_smt_high | DOWN | Sensex swept yesterday's high, ≤3 of top-10 heavyweights did | 66% lower (n=29) |
+  | w_heavy_down | DOWN | 3+ heavyweights held below yesterday's low, none above high | 59% lower (n=116) |
+  | w_trap_high | DOWN | Sensex trap at yesterday's high | 58% lower (n=97) |
+  | w_break_down | DOWN | Sensex breakdown below yesterday's low held | 57% lower (n=159) |
+  | w_heavy_up | UP | 3+ heavyweights held above yesterday's high, none below low | 57% higher (n=135) |
+- Review after ~20+ live cases per signal (roughly Feb–Mar 2027): ~60%+ live → graduate to Lean; ~50% → drop.
+
+## 9. What the user sees
+- Telegram evening (~20:15): Sensex close, tomorrow's 70% range + AMD accumulation zone, live bias/watch record,
+  Focus, weekly trap, first-hour reminder, 1-year range meaning, Nifty/Bank Nifty one-liners, 3 key headlines.
+- Telegram morning (~10:45, weekdays): Sensex phase (AMD), bias (usually "No clear edge"), rest-of-day 70% range,
+  heavyweights line, 👀 watch signals if fired, index + stock traps.
+- Simple mode: AMD hero (stepper + phase + bias + week), Trap watch, Opening range, Focus levels, Structure,
+  1-year range meaning, Positioning (context), Notes, Heavyweights, News, Proven facts, Learn page.
+
+## 10. How to change things safely (Colab cell pattern)
+1. Clone or `git fetch && git reset --hard origin/main` with the GITHUB_TOKEN remote.
+2. Edit with `patch(path, old, new, marker)` (skips if marker already present; prints PATTERN NOT FOUND otherwise)
+   or rewrite whole files.
+3. Bump asset versions: regex over index.html for style/ict/mobile/app/extra css and mobile/config/app/ict/
+   pro_extra/final/scan/simple js → `?v=<timestamp>` (prevents stale phone caches).
+4. Run the affected script(s), preview Telegram with `DRY_RUN=1` (and `FORCE=1` for morning), then commit + push.
+
+## 11. Open items / next steps
+- Monday 1 Dec 2026: first live morning message in the new AMD + bias + watch format. Owner to report what helps/confuses.
+- Let live logs grow 4–8 weeks; then review watch signals (section 8).
+- Optional research: US event days (Fed/CPI) → next-day Nifty/Sensex range (volatility warning).
+- Optional: India "Time Machine" odds for the rest of the day; personal risk/position-size calculator (private use only).
+- Launch decisions (later): SEBI route — public daily Lean UP/DOWN is close to a recommendation (needs RA registration);
+  data licensing; public Telegram channel; Lovable + Supabase login/paywall.
