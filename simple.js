@@ -105,10 +105,10 @@
     return `<div class="zen">
       <div class="zen-name">${esc(NAME[key])}</div>
       <div class="zen-px">${num(px.close, 0)}${px.chg != null ? `<span class="zen-chg ${px.chg >= 0 ? "up" : "down"}">${pct(px.chg)}</span>` : ""}</div>
-      <div class="zen-verdict">${esc(I.verdict_hi || "")}</div>
+      <div class="zen-verdict"><i class="zen-dot ${I.tone || "flat"}"></i>${esc((I.verdict_hi || "").replace(/[\u2190-\u21FF\u2B00-\u2BFF\u2600-\u27BF\uFE0F]/g, "").trim())}</div>
       <div class="zen-line">${esc(hint)}</div>
       <div class="zen-stones">
-        <div class="stone"><span>Aaj</span><b>${esc(today[0])}</b><small>${esc(gap || today[1])}</small></div>
+        <div class="stone"><span>${d.date === new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10) ? "Aaj" : "Last session"}</span><b>${esc(today[0])}</b><small>${esc(gap || today[1])}</small></div>
         <div class="stone"><span>Range</span><b>${esc(range[0])}</b><small>${esc(range[1])}</small></div>
         <div class="stone"><span>Levels</span><b>${a ? "↑ " + num(a.price) : "—"}</b><small>${b ? "↓ " + num(b.price) : ""}</small></div>
       </div>

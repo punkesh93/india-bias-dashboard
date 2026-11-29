@@ -97,3 +97,12 @@ ul.plain li { margin: 6px 0; }
   .zen-stones { grid-template-columns: 1fr; }
   .stone + .stone { border-left: 0; border-top: 1px solid var(--line); }
 }
+
+
+/* Zen polish */
+.zen-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; vertical-align: middle; background: var(--muted); }
+.zen-dot.warn { background: #d4a24c; } .zen-dot.up { background: var(--bull); } .zen-dot.down { background: var(--bear); }
+.zen-more > .s-card:first-of-type > .big-verdict, .zen-more > .s-card:first-of-type > .lead { display: none; }
+.zen-more .price-row { display: none; }
+#view-simple .cta { background: transparent; border: 1px solid var(--line); color: var(--soft); font-weight: 500; }
+#view-simple .cta:hover { border-color: var(--muted); color: var(--text); }
