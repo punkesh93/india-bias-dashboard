@@ -179,11 +179,34 @@ def build(key, df, sm, T, H, TS):
         else:
             why.append(f"This week: last week's {'high' if hs else 'low'} {lv} broke and held — real {'strength up' if hs else 'weakness down'}.")
             why_hi.append(f"Is week last week ka {'high' if hs else 'low'} {lv} toot ke hold hua — real move, {'rally mein strength' if hs else 'drop mein strength'}.")
-    if key == "SENSEX" and H.get("n") and H.get("date") == (T.get("daily") or {}).get("date"):
-        g, n = H.get("green", 0), H["n"]
-        word = "weak" if g <= 3 else "strong" if g >= 7 else "mixed"
-        why.append(f"Top 10 heavyweights: {g}/{n} green in the first hour — {word}.")
-        why_hi.append(f"Top 10 heavyweights mein se {g} ka first hour green — {word}.")
+    if key == "SENSEX":
+        try:
+            BR = load("breadth.json", {}) or {}
+        except Exception:
+            BR = {}
+        bl, bt = BR.get("live") or {}, BR.get("tests") or {}
+        for tf, kh, kl in (("daily", "daily_hi", "daily_lo"), ("weekly", "weekly_hi", "weekly_lo")):
+            x, tk = (bl.get(kh), "d_hi" if tf == "daily" else "w_hi") if bl.get(kh) else (bl.get(kl), "d_lo" if tf == "daily" else "w_lo")
+            if not x or x.get("avail", 0) < 7:
+                continue
+            hi_side = tk.endswith("hi")
+            t_ = bt.get(tk) or {}
+            ok = t_.get("verdict") == "Holds"
+            what = "high" if hi_side else "low"
+            if x["divergent"]:
+                en = f"Breadth ({tf}): at Sensex's new {what} ({x['date']}, {f(x['level'])}) only {x['cnt']}/{x['avail']} heavyweights joined — divergence."
+                hi = f"Breadth ({tf}): Sensex ke new {what} ({x['date']}, {f(x['level'])}) pe sirf {x['cnt']}/{x['avail']} heavyweights ne bhi new {what} banaya — divergence."
+                if ok:
+                    en += f" Such {what}s stayed the {'top' if hi_side else 'bottom'} {t_['div_held']}% of the time (vs {t_['conf_held']}% when confirmed)."
+                    hi += f" Aise {what}s {t_['div_held']}% baar {'top' if hi_side else 'bottom'} bane (confirm hone par {t_['conf_held']}%)."
+            else:
+                en = f"Breadth ({tf}): at Sensex's new {what} ({x['date']}) {x['cnt']}/{x['avail']} heavyweights joined — confirmed."
+                hi = f"Breadth ({tf}): Sensex ke new {what} ({x['date']}) pe {x['cnt']}/{x['avail']} heavyweights saath — confirmed."
+            if not ok:
+                en += " (Not proven on Indian data.)"
+                hi += " (Proven nahi.)"
+            why.append(en)
+            why_hi.append(hi)
     a = (F.get("above") or [None])[0]
     b = (F.get("below") or [None])[0]
     yh, yl = (F.get("range1y") or {}).get("high"), (F.get("range1y") or {}).get("low")
