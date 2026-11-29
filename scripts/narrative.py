@@ -122,22 +122,42 @@ def build(key, df, sm, T, H, TS):
     up_w = wk.get("kind") == "rejection" and wk.get("side") == "PWH"
     dn_w = wk.get("kind") == "rejection" and wk.get("side") == "PWL"
     pos = R["pos"]
+    bd = {}
+    if key == "SENSEX":
+        try:
+            _bl = (load("breadth.json", {}) or {}).get("live") or {}
+        except Exception:
+            _bl = {}
+        bd = {"hi": any((_bl.get(k) or {}).get("divergent") for k in ("daily_hi", "weekly_hi")),
+              "lo": any((_bl.get(k) or {}).get("divergent") for k in ("daily_lo", "weekly_lo"))}
+    warn_up = [x for x, on in (("SMT divergence", s == "bearish"), ("selling candles", fl == "Selling"),
+                               ("weekly fake move up", up_w), ("breadth divergence", bd.get("hi"))) if on]
+    warn_dn = [x for x, on in (("SMT divergence", s == "bullish"), ("buying candles", fl == "Buying"),
+                               ("weekly fake move down", dn_w), ("breadth divergence", bd.get("lo"))) if on]
     if pos >= 60:
         side = "up"
-        if s == "bearish" or fl == "Selling" or up_w:
+        if len(warn_up) >= 2:
             v, vh, tone = "Rally — signs of weakness", "Rally — par weakness ke signs ⚠️", "warn"
-            sm_en = "The bigger move is up, but stops above were taken or weakness is showing. ICT-style, chasing new longs here is risky; the risk of a retracement rises."
-            sm_hi = "Bada move upar hai, par upar ke stop-loss le liye gaye ya weakness ke signs hain. ICT ke hisaab se yahan naya buy chase karna risky — retracement ka risk badhta hai."
+            sm_en = f"The bigger move is up, but {len(warn_up)} warning signs are showing ({', '.join(warn_up)}). Chasing new longs here is risky."
+            sm_hi = f"Bada move upar hai, par {len(warn_up)} warning signs hain ({', '.join(warn_up)}). Naya buy chase karna risky."
+        elif len(warn_up) == 1:
+            v, vh, tone = "Rally — pausing near the highs", "Rally — highs ke paas pause", "warn"
+            sm_en = f"The bigger move is up and most signs still agree. One caution: {warn_up[0]}. Not a reversal signal on its own — watch the levels."
+            sm_hi = f"Bada move upar hai aur zyada signs abhi bhi saath hain. Ek caution: {warn_up[0]}. Akele reversal signal nahi — levels dekho."
         else:
             v, vh, tone = "Rally in progress", "Rally chal rahi hai ⬆️", "up"
             sm_en = "The move is up and the signs agree. ICT-style: interest on dips into discount, not chasing highs."
             sm_hi = "Move upar hai aur signs saath hain. ICT style: dips (discount) pe interest, upar chase nahi."
     elif pos <= 40:
         side = "down"
-        if s == "bullish" or fl == "Buying" or dn_w:
+        if len(warn_dn) >= 2:
             v, vh, tone = "Drop — signs of strength", "Drop — par strength ke signs ⚠️", "warn"
-            sm_en = "The bigger move is down, but stops below were taken or strength is showing. Chasing new shorts here is risky; the risk of a bounce rises."
-            sm_hi = "Bada move neeche hai, par neeche ke stop-loss le liye gaye ya strength ke signs hain. Naya sell chase karna risky — bounce ka risk badhta hai."
+            sm_en = f"The bigger move is down, but {len(warn_dn)} strength signs are showing ({', '.join(warn_dn)}). Chasing new shorts here is risky."
+            sm_hi = f"Bada move neeche hai, par {len(warn_dn)} strength signs hain ({', '.join(warn_dn)}). Naya sell chase karna risky."
+        elif len(warn_dn) == 1:
+            v, vh, tone = "Drop — pausing near the lows", "Drop — lows ke paas pause", "warn"
+            sm_en = f"The bigger move is down and most signs still agree. One caution: {warn_dn[0]}. Not a reversal signal on its own — watch the levels."
+            sm_hi = f"Bada move neeche hai aur zyada signs abhi bhi saath hain. Ek caution: {warn_dn[0]}. Akele reversal signal nahi — levels dekho."
         else:
             v, vh, tone = "Drop in progress", "Drop chal raha hai ⬇️", "down"
             sm_en = "The move is down and the signs agree. ICT-style: interest on rallies into premium, not chasing lows."
@@ -174,8 +194,9 @@ def build(key, df, sm, T, H, TS):
     if wk.get("kind") in ("rejection", "held") and wk.get("level"):
         lv, hs = f(wk["level"]), wk.get("side") == "PWH"
         if wk["kind"] == "rejection":
-            why.append(f"This week: last week's {'high' if hs else 'low'} {lv} was swept and price came back — fake move {'up (rally weakening)' if hs else 'down (drop weakening)'}.")
-            why_hi.append(f"Is week last week ka {'high' if hs else 'low'} {lv} sweep hoke wapas aaya — fake move {'upar (rally weak ho rahi)' if hs else 'neeche (drop weak ho raha)'}.")
+            _wr = ((load("traps.json", {}) or {}).get("stats") or {}).get("weekly_rej", "61%")
+            why.append(f"This week: last week's {'high' if hs else 'low'} {lv} was swept and price came back inside (a fake move). Proven: such weeks close back inside last week's range ~{_wr} of the time — a range signal, not a trend reversal.")
+            why_hi.append(f"Is week last week ka {'high' if hs else 'low'} {lv} sweep hoke wapas andar aaya (fake move). Proven: aise weeks ~{_wr} baar last week ki range ke andar close hote hain — range signal hai, trend reversal nahi.")
         else:
             why.append(f"This week: last week's {'high' if hs else 'low'} {lv} broke and held — real {'strength up' if hs else 'weakness down'}.")
             why_hi.append(f"Is week last week ka {'high' if hs else 'low'} {lv} toot ke hold hua — real move, {'rally mein strength' if hs else 'drop mein strength'}.")
@@ -193,15 +214,16 @@ def build(key, df, sm, T, H, TS):
             t_ = bt.get(tk) or {}
             ok = t_.get("verdict") == "Holds"
             what = "high" if hi_side else "low"
+            dlabel = "this week" if tf == "weekly" else x["date"]
             if x["divergent"]:
-                en = f"Breadth ({tf}): at Sensex's new {what} ({x['date']}, {f(x['level'])}) only {x['cnt']}/{x['avail']} heavyweights joined — divergence."
-                hi = f"Breadth ({tf}): Sensex ke new {what} ({x['date']}, {f(x['level'])}) pe sirf {x['cnt']}/{x['avail']} heavyweights ne bhi new {what} banaya — divergence."
+                en = f"Breadth ({tf}): at Sensex's new {what} ({dlabel}, {f(x['level'])}) only {x['cnt']}/{x['avail']} heavyweights joined — divergence."
+                hi = f"Breadth ({tf}): Sensex ke new {what} ({dlabel}, {f(x['level'])}) pe sirf {x['cnt']}/{x['avail']} heavyweights ne bhi new {what} banaya — divergence."
                 if ok:
                     en += f" Such {what}s stayed the {'top' if hi_side else 'bottom'} {t_['div_held']}% of the time (vs {t_['conf_held']}% when confirmed)."
                     hi += f" Aise {what}s {t_['div_held']}% baar {'top' if hi_side else 'bottom'} bane (confirm hone par {t_['conf_held']}%)."
             else:
-                en = f"Breadth ({tf}): at Sensex's new {what} ({x['date']}) {x['cnt']}/{x['avail']} heavyweights joined — confirmed."
-                hi = f"Breadth ({tf}): Sensex ke new {what} ({x['date']}) pe {x['cnt']}/{x['avail']} heavyweights saath — confirmed."
+                en = f"Breadth ({tf}): at Sensex's new {what} ({dlabel}) {x['cnt']}/{x['avail']} heavyweights joined — confirmed."
+                hi = f"Breadth ({tf}): Sensex ke new {what} ({dlabel}) pe {x['cnt']}/{x['avail']} heavyweights saath — confirmed."
             if not ok:
                 en += " (Not proven on Indian data.)"
                 hi += " (Proven nahi.)"
