@@ -1,31 +1,36 @@
 (function () {
   "use strict";
   const KEYS = ["SENSEX", "NIFTY", "BANKNIFTY"];
+  const NAMES = { SENSEX: "Sensex", NIFTY: "Nifty 50", BANKNIFTY: "Bank Nifty" };
   const X = { intra: null, traps: null };
   const charts = {};
   const keyNow = () => { try { const k = localStorage.getItem("mp_key"); return KEYS.includes(k) ? k : "SENSEX"; } catch (e) { return "SENSEX"; } };
   async function get(p) { try { const r = await fetch(`${p}?v=${Date.now()}`); return r.ok ? await r.json() : null; } catch (e) { return null; } }
   const day = (t) => new Date(t * 1000).toISOString().slice(0, 10);
   const weekKey = (t) => { const d = new Date(t * 1000); const back = (d.getUTCDay() + 6) % 7; return new Date(d.getTime() - back * 864e5).toISOString().slice(0, 10); };
+  const fmt = (x) => Number(x).toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const SHORT = { "1-year high": "1Y high", "1-year low": "1Y low", "Last session high": "Day high", "Last session low": "Day low",
                   "This week's high": "Week high", "This week's low": "Week low", "Last week's high": "Last wk high", "Last week's low": "Last wk low",
                   "Last month's high": "Last mo high", "Last month's low": "Last mo low", "Last quarter's high": "Last qtr high", "Last quarter's low": "Last qtr low" };
   const light = () => document.documentElement.classList.contains("light");
 
-  function draw(el, key, height) {
+  function draw(el, key, full) {
     if (!el || !window.LightweightCharts) return;
     const I = X.intra && X.intra.instruments && X.intra.instruments[key];
     const T = (X.traps && X.traps.instruments && X.traps.instruments[key]) || {};
     if (charts[el.id]) { try { charts[el.id].remove(); } catch (e) {} delete charts[el.id]; }
     el.innerHTML = "";
     if (!I || !I.bars || I.bars.length < 10) return;
+    el.style.position = "relative";
     const L = light();
     const chart = LightweightCharts.createChart(el, {
-      autoSize: true, height,
+      autoSize: true,
       layout: { background: { type: "solid", color: L ? "#e3e3e3" : "transparent" }, textColor: L ? "#555" : "#8a96ad", fontSize: 11 },
       grid: { vertLines: { color: L ? "rgba(0,0,0,.04)" : "rgba(148,163,184,.06)" }, horzLines: { color: L ? "rgba(0,0,0,.04)" : "rgba(148,163,184,.06)" } },
-      rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
-      crosshair: { mode: 0 }, handleScroll: false, handleScale: false,
+      rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 3 },
+      crosshair: { mode: 0 },
+      handleScroll: full ? true : { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+      handleScale: full ? true : { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true } },
     });
     charts[el.id] = chart;
     const down = L ? "#1a1a1a" : "#ef4444";
@@ -39,8 +44,15 @@
                                       title: title || "", crosshairMarkerVisible: false });
       s.setData([{ time: from, value: price }, { time: to, value: price }]);
     };
-    const seen = {};
-    bars.forEach((b) => { const w = weekKey(b.time); if (!seen[w]) { seen[w] = 1; seg(b.time, tN, b.open, "#3d3db8", "Weekly open", 0, 1); } });
+    // weekly opens: only real week starts (skip a partial first week)
+    const seen = {}, firstWeek = weekKey(bars[0].time), firstIsMonday = new Date(bars[0].time * 1000).getUTCDay() === 1;
+    bars.forEach((b) => {
+      const w = weekKey(b.time);
+      if (seen[w]) return;
+      seen[w] = 1;
+      if (w === firstWeek && !firstIsMonday) return;
+      seg(b.time, tN, b.open, "#3d3db8", "Weekly open", 0, 1);
+    });
     const F = T.focus || {};
     const yh = (F.range1y || {}).high, yl = (F.range1y || {}).low;
     if (yh && Math.abs(yh / close - 1) < 0.035) seg(bars[0].time, tN, yh, "#c62828", "1Y high", 0, 1);
@@ -72,21 +84,63 @@
     mk.sort((a, b) => a.time - b.time);
     if (mk.length) cs.setMarkers(mk);
     chart.timeScale().fitContent();
+
+    // toolbar: OHLC readout + reset + expand
+    const tools = document.createElement("div");
+    tools.className = "ct-tools";
+    tools.innerHTML = `<span class="ct-ohlc"></span><span class="ct-btns"><button class="ct-reset" data-id="${el.id}" title="Reset view">Reset</button>${full ? "" : `<button class="ct-expand" data-key="${key}" title="Full screen">⤢ Expand</button>`}</span>`;
+    el.appendChild(tools);
+    const ohlc = tools.querySelector(".ct-ohlc");
+    const last = bars[bars.length - 1];
+    const show = (b) => { ohlc.textContent = b ? `O ${fmt(b.open)}  H ${fmt(b.high)}  L ${fmt(b.low)}  C ${fmt(b.close)}` : ""; };
+    show(last);
+    chart.subscribeCrosshairMove((p) => { const b = p && p.seriesData && p.seriesData.get(cs); show(b || last); });
   }
 
   function drawAll() {
-    draw(document.getElementById("zenChart"), keyNow(), 300);
-    draw(document.getElementById("proChart"), keyNow(), 380);
+    draw(document.getElementById("zenChart"), keyNow(), false);
+    draw(document.getElementById("proChart"), keyNow(), false);
+    const ov = document.getElementById("chartFull");
+    if (ov && ov.classList.contains("on")) draw(document.getElementById("cfChart"), ov.dataset.key || keyNow(), true);
   }
-  window.MP_MAP = { draw, drawAll };
 
-  // theme toggle (light = default, like the TradingView chart)
+  function openFull(key) {
+    let ov = document.getElementById("chartFull");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "chartFull";
+      ov.innerHTML = '<div class="cf-bar"><b id="cfTitle"></b><span><button id="cfClose" title="Close">✕ Close</button></span></div><div id="cfChart"></div>';
+      document.body.appendChild(ov);
+    }
+    ov.dataset.key = key;
+    ov.classList.add("on");
+    document.body.style.overflow = "hidden";
+    document.getElementById("cfTitle").textContent = `${NAMES[key] || key} · 15 min · last 10 sessions`;
+    requestAnimationFrame(() => draw(document.getElementById("cfChart"), key, true));
+  }
+  function closeFull() {
+    const ov = document.getElementById("chartFull");
+    if (!ov) return;
+    if (charts.cfChart) { try { charts.cfChart.remove(); } catch (e) {} delete charts.cfChart; }
+    ov.classList.remove("on");
+    document.body.style.overflow = "";
+  }
+
+  window.MP_MAP = { draw: (el, key) => draw(el, key, false), drawAll };
+
   document.addEventListener("click", (e) => {
-    if (!e.target.closest("#themeBtn")) return;
-    const on = document.documentElement.classList.toggle("light");
-    try { localStorage.setItem("mp_theme", on ? "light" : "dark"); } catch (err) {}
-    drawAll();
+    const ex = e.target.closest(".ct-expand");
+    if (ex) { openFull(ex.dataset.key); return; }
+    const rs = e.target.closest(".ct-reset");
+    if (rs && charts[rs.dataset.id]) { charts[rs.dataset.id].timeScale().fitContent(); charts[rs.dataset.id].priceScale("right").applyOptions({ autoScale: true }); return; }
+    if (e.target.closest("#cfClose")) { closeFull(); return; }
+    if (e.target.closest("#themeBtn")) {
+      const on = document.documentElement.classList.toggle("light");
+      try { localStorage.setItem("mp_theme", on ? "light" : "dark"); } catch (err) {}
+      drawAll();
+    }
   });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeFull(); });
 
   (async function () {
     [X.intra, X.traps] = await Promise.all([get("data/intraday.json"), get("data/traps.json")]);

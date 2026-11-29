@@ -136,3 +136,16 @@ html.light .disc, html.light .hint, html.light .sub, html.light .muted { color: 
 html.light a { color: #3d3db8; }
 html.light .zen-dot.up { background: #2e9e4f; } html.light .zen-dot.down { background: #c62828; }
 #themeBtn { font-size: 15px; line-height: 1; }
+
+
+/* Chart tools + full screen */
+.ct-tools { position: absolute; top: 6px; left: 8px; right: 70px; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+.ct-ohlc { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-btns { display: flex; gap: 6px; pointer-events: auto; }
+.ct-btns button, #cfClose { font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.75); color: #333; cursor: pointer; }
+html:not(.light) .ct-btns button, html:not(.light) #cfClose { background: rgba(15,20,28,.85); color: #cbd5e1; }
+#chartFull { display: none; position: fixed; inset: 0; z-index: 9999; background: #e3e3e3; flex-direction: column; }
+html:not(.light) #chartFull { background: #0b0f16; }
+#chartFull.on { display: flex; }
+.cf-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; height: 48px; box-sizing: border-box; border-bottom: 1px solid var(--line); font-size: 14px; }
+#cfChart { flex: 1; min-height: 0; }
