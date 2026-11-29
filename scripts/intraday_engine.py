@@ -171,7 +171,7 @@ def stats(recs, sets):
             "pd_level_taken": pct(sum(d["pdh_status"] != "untouched" or d["pdl_status"] != "untouched" for d in recs)),
             "pd_level_raided": pct(sum("raided" in d["pdh_status"] or "raided" in d["pdl_status"] for d in recs)),
             "setups": {"found": len(sets), "filled": len(filled), "win_rate": wr(filled), "avg_r": avg(filled),
-                       "sb_filled": len(sb), "sb_win_rate": wr(sb), "sb_avg_r": avg(sb)}}
+                       "sb_filled": len(sb), "sb_win_rate": wr(sb), "sb_avg_r": avg(sb), "sb_live_since": "2026-11-29", "sb_live_n": len([x for x in sb if x["date"] >= "2026-11-29"]), "sb_live_win": wr([x for x in sb if x["date"] >= "2026-11-29"]), "sb_live_avg_r": avg([x for x in sb if x["date"] >= "2026-11-29"])}}
 
 
 def daily_trend(key):
