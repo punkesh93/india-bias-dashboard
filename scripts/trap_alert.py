@@ -90,6 +90,9 @@ def main():
     st = N.get("SENSEX") or {}
     if st.get("verdict_hi"):
         L.append(st["verdict_hi"])
+    cl = st.get("clarity") or {}
+    if cl.get("head_hi"):
+        L.insert(1, f"🧭 <b>{cl['head_hi']}</b> — {cl.get('why_hi', '')}")
     L += ["", phase_line(d, S)]
     g = gap_line(d, S, "SENSEX")
     if g:

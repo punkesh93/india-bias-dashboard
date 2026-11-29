@@ -85,6 +85,7 @@
   function zenView(T) {
     const N = window.MP_STORY && window.MP_STORY();
     const I = (N && N.instruments && N.instruments[key]) || {};
+    const cl = I.clarity || {};
     const px = priceNow(T), d = T.daily || {}, F = T.focus || {}, s = S();
     const a = (F.above || [])[0], b = (F.below || [])[0];
     const up = ((I.range || {}).pos || 50) >= 50;
@@ -105,8 +106,9 @@
     return `<div class="zen">
       <div class="zen-name">${esc(NAME[key])}</div>
       <div class="zen-px">${num(px.close, 0)}${px.chg != null ? `<span class="zen-chg ${px.chg >= 0 ? "up" : "down"}">${pct(px.chg)}</span>` : ""}</div>
-      <div class="zen-verdict"><i class="zen-dot ${I.tone || "flat"}"></i>${esc((I.verdict_hi || "").replace(/[\u2190-\u21FF\u2B00-\u2BFF\u2600-\u27BF\uFE0F]/g, "").trim())}</div>
-      <div class="zen-line">${esc(hint)}</div>
+      <div class="zen-verdict"><i class="zen-dot ${({ up: "up", down: "down" })[cl.state] || "flat"}"></i>${esc(cl.head_hi || "")}</div>
+      <div class="zen-line">${esc(cl.why_hi || "")}</div>
+      <div class="zen-trend">Bada trend: ${esc((I.verdict_hi || "").replace(/[\u2190-\u21FF\u2B00-\u2BFF\u2600-\u27BF\uFE0F]/g, "").trim())} · ${esc(hint)}</div>
       <div class="zen-stones">
         <div class="stone"><span>${d.date === new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10) ? "Aaj" : "Last session"}</span><b>${esc(today[0])}</b><small>${esc(gap || today[1])}</small></div>
         <div class="stone"><span>Range</span><b>${esc(range[0])}</b><small>${esc(range[1])}</small></div>

@@ -28,10 +28,7 @@
     const tests = (H.tests || []).map((x) => `<li>${esc(x.title)}: ${esc(x.summary || "")} — <b>${esc(x.bias)}</b></li>`).join("");
     return `<div class="card" style="margin-bottom:12px"><h3>Top ${t.n} Sensex heavyweights · ${esc(t.date || "")}</h3>
       <div class="ohlc"><span>Green first hour <b>${t.green}/${t.n}</b></span><span>Held above yesterday's high <b>${t.up}</b></span><span>Held below yesterday's low <b>${t.down}</b></span></div>
-      <p class="body"><b>Read: ${esc(H.lean || "No clear edge")}</b> — ${esc(H.lean_why || "")}</p>
-      <div class="scroll"><table class="bt-t"><tr><th>Stock</th><th>1st hour</th><th>Situation</th><th>Move</th></tr>${rows}</table></div>
-      <details class="ctx-wrap"><summary>Tested heavyweight patterns (stats)</summary><ul class="plain">${tests}</ul></details>
-      <p class="sub">Tested on 2 years of hourly data: does heavyweight confirmation or divergence at 10:15 say whether Sensex closes above or below its 10:15 price? A lean is shown only with ≥40 cases, |z| ≥ 2 and both halves agreeing.</p></div>`;
+      <div class="scroll"><table class="bt-t"><tr><th>Stock</th><th>1st hour</th><th>Situation</th><th>Move</th></tr>${rows}</table></div></div>`;
   }
   function heavySimple() {
     const H = X.heavy, t = H.today;

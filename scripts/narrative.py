@@ -113,6 +113,29 @@ def tests():
     return out
 
 
+def clarity(T):
+    d = T.get("daily") or {}
+    live = d.get("date") == datetime.now(IST).strftime("%Y-%m-%d")
+    k, sd = d.get("kind"), d.get("side")
+    if not live or k in (None, "pending"):
+        return {"state": "wait", "head": "Direction: after 10:15", "why": "Watch the first hour (09:15–10:15) first.",
+                "head_hi": "Direction: 10:15 ke baad", "why_hi": "Pehla ghanta (9:15–10:15) dekhne ke baad pata chalega."}
+    if k == "held" and sd == "PDH":
+        return {"state": "up", "head": "Clear direction: UP", "why": "Yesterday's high broke and is holding.",
+                "head_hi": "Clear direction: UP", "why_hi": "Kal ka high toot ke tika hai."}
+    if k == "held" and sd == "PDL":
+        return {"state": "down", "head": "Clear direction: DOWN", "why": "Yesterday's low broke and is holding.",
+                "head_hi": "Clear direction: DOWN", "why_hi": "Kal ka low toot ke tika hai."}
+    if k == "rejection":
+        return {"state": "range", "head": "No clear direction", "why": "Fake move — a range day.",
+                "head_hi": "Clear direction nahi", "why_hi": "Fake move — range day."}
+    if k == "both":
+        return {"state": "range", "head": "No clear direction", "why": "Both sides broke — volatile.",
+                "head_hi": "Clear direction nahi", "why_hi": "Dono side toote — volatile din."}
+    return {"state": "range", "head": "No clear direction yet", "why": "Price is inside yesterday's range.",
+            "head_hi": "Clear direction nahi", "why_hi": "Price kal ki range ke andar hai."}
+
+
 def build(key, df, sm, T, H, TS):
     q_prev, q_cur = quarters(df)
     R, fl = dealing(df), flow(df)
@@ -252,7 +275,7 @@ def build(key, df, sm, T, H, TS):
     else:
         watch = [f"Daily close above {f(R['high'])} (range high) = rally starts", f"Daily close below {f(R['low'])} (range low) = drop starts", "Until then: no edge in the middle of the range"]
         watch_hi = [f"Range high {f(R['high'])} ke upar daily close = rally start", f"Range low {f(R['low'])} ke neeche daily close = drop start", "Tab tak: range ke beech koi edge nahi"]
-    return {"verdict": v, "verdict_hi": vh, "tone": tone, "summary": sm_en, "summary_hi": sm_hi, "why": why, "why_hi": why_hi,
+    return {"clarity": clarity(T), "verdict": v, "verdict_hi": vh, "tone": tone, "summary": sm_en, "summary_hi": sm_hi, "why": why, "why_hi": why_hi,
             "watch": watch, "watch_hi": watch_hi, "range": R, "flow": fl, "smt": s, "quarters": {"prev": q_prev, "cur": q_cur}}
 
 

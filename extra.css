@@ -106,3 +106,8 @@ ul.plain li { margin: 6px 0; }
 .zen-more .price-row { display: none; }
 #view-simple .cta { background: transparent; border: 1px solid var(--line); color: var(--soft); font-weight: 500; }
 #view-simple .cta:hover { border-color: var(--muted); color: var(--text); }
+
+
+/* Zen direction */
+.zen-trend { font-size: 13px; color: var(--muted); margin-top: 14px; }
+.zen-dot.range, .zen-dot.wait { background: var(--muted); }
