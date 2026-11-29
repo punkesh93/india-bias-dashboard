@@ -98,6 +98,10 @@ def main():
         c, chg = px(prices, "SENSEX")
         if c:
             parts.append(f"<b>Sensex</b> {inr(c, 2)} ({chg:+.2f}%)")
+        st = ((load("narrative.json", {}) or {}).get("instruments") or {}).get("SENSEX") or {}
+        if st.get("verdict_hi"):
+            parts.append(f"📖 <b>Story: {st['verdict_hi']}</b> — {st['summary_hi']}")
+            parts.append("🎯 Watch: " + " · ".join(st.get("watch_hi", [])[:3]))
         nx = (load("direction.json", {}) or {}).get("next") or {}
         if nx.get("high70"):
             parts.append(f"🧭 Kal: direction 10:15 ke baad clear hogi (pre-open edge nahi). 70% din range: low {inr(nx['low70'])} ke upar, high {inr(nx['high70'])} ke neeche.")

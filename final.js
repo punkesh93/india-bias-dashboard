@@ -14,15 +14,14 @@
   function dailyText(d, s) {
     if (!d) return `<p class="muted">No intraday data.</p>`;
     const side = d.side === "PDH" ? "high" : "low", k = KL[d.kind] || KL.inside;
-    let p;
-    if (d.kind === "pending") p = "The first hour (09:15–10:15) is not complete yet.";
-    else if (d.kind === "rejection") p = `The first hour swept the previous-day ${side} (${num(d.level)}) and closed back inside. Historically the day then closed back inside ${s.daily_rej} of the time (vs ${s.daily_brk} when the break held).`;
-    else if (d.kind === "held") p = `The first hour broke the previous-day ${side} (${num(d.level)}) and held beyond. Historically the day closed back inside only ${s.daily_brk} of the time.`;
-    else if (d.kind === "both") p = "The first hour traded beyond both the previous-day high and low.";
-    else p = "The first hour stayed inside the previous day's range — no opening sweep.";
-    const lv = `<div class="ohlc">${d.fh_high != null ? `<span>First hour <b>${num(d.fh_low)}–${num(d.fh_high)}</b></span>` : ""}<span>PDH <b>${num(d.pdh)}</b></span><span>PDL <b>${num(d.pdl)}</b></span></div>`;
-    const out = d.complete && d.side ? `<p class="sub">Outcome: the session closed ${d.back_inside ? "back inside" : "beyond"} the level.</p>` : "";
-    return `<span class="trap-k ${k[1]}">${k[0]}</span>${lv}<p class="body">${p}</p>${out}`;
+    const M = { pending: "The first hour (09:15–10:15) is still forming.",
+      rejection: `The first hour pushed past yesterday's ${side} (${num(d.level)}) and came back — a fake move. Meaning: that side failed; the day tends to stay inside the range.`,
+      held: `The first hour broke yesterday's ${side} (${num(d.level)}) and held — a real move. Meaning: strength on that side; don't fade it.`,
+      both: "The first hour broke both sides — a volatile, two-way day.",
+      inside: "The first hour stayed inside yesterday's range — no move has started yet." };
+    const stat = d.kind === "rejection" ? `History: ${s.daily_rej} of such days closed back inside.` : d.kind === "held" ? `History: only ${s.daily_brk} came back inside.` : "";
+    const out = d.complete && d.side ? `<p class="sub">Result: closed ${d.back_inside ? "back inside ✓" : "beyond ✗"}.</p>` : "";
+    return `<span class="trap-k ${k[1]}">${k[0]}</span><p class="body">${M[d.kind] || M.inside}</p>${stat ? `<p class="sub">${stat}</p>` : ""}${out}`;
   }
   function weekDone(ws) {
     if (!ws) return false;
@@ -92,19 +91,19 @@
     }).join("");
     const fvg = I.fvg || { above: [], below: [] };
     const fv = (arr) => arr.map((x) => `<tr><td><span class="tag ${x.type === "bullish" ? "up" : "down"}">${x.type}</span></td><td>${num(x.low)}–${num(x.high)}</td><td>${esc(x.date)}</td><td>${x.touched ? "yes" : "no"}</td><td>${pct(x.dist)}</td></tr>`).join("");
-    box.innerHTML = `<div class="sec-head"><h2>Focus & structure · ${NAME[k]}</h2><p>Only the levels that matter now: the nearest untouched liquidity on each side, how far it is, and how often price reaches that far.</p></div>
+    box.innerHTML = `<div class="sec-head"><h2>Key levels · ${NAME[k]}</h2><p>Only the levels that matter now: the nearest untouched liquidity on each side, how far it is, and how often price reaches that far.</p></div>
       <div class="ix-grid">
         <div class="card"><h3>Focus levels 🎯</h3>${focusT}</div>
         <div class="card"><h3>1-year range — what it means</h3>${rangeC}</div>
       </div>
-      <div class="ix-grid" style="margin-top:12px">
+      <details class="ctx-wrap"><summary>Structure and open FVGs</summary><div class="ix-grid" style="margin-top:12px">
         <div class="card"><h3>Price structure</h3><div class="scroll"><table class="bt-t"><tr><th>Timeframe</th><th>Close</th><th>Prior high</th><th>Prior low</th><th>State</th></tr>${stRows}</table></div>
           <p class="sub">Description only — structure breaks did not predict the next period's direction in our tests.</p></div>
         <div class="card"><h3>Open daily FVGs</h3>${fvg.above.length || fvg.below.length
           ? `<div class="scroll"><table class="bt-t"><tr><th>Type</th><th>Zone</th><th>Formed</th><th>Touched</th><th>Distance</th></tr>${fv(fvg.above)}${fv(fvg.below)}</table></div>`
           : `<p class="muted">No open FVGs nearby.</p>`}
           <p class="sub">Nifty daily since 2008: ${s.fvg.fill20} of FVGs filled within 20 days, ${s.fvg.fill60} within 60. First touches showed no reliable support/resistance effect.</p></div>
-      </div>`;
+      </div></details>`;
   }
 
   function labelContext() {
@@ -126,8 +125,8 @@
     const ps = document.querySelector(".psub");
     if (!ps) return;
     ps.querySelectorAll("a").forEach((a) => { const t = document.querySelector(a.getAttribute("href")); if (!t || t.hidden) a.remove(); });
-    ["#ctx", "#backtest", "#news", "#intraday", "#scanner", "#levels", "#trapwatch"].forEach((h) => { const a = ps.querySelector(`a[href="${h}"]`); if (a) ps.prepend(a); });
-    const lv = ps.querySelector('a[href="#levels"]'); if (lv) lv.textContent = "Focus";
+    ["#ctx", "#levels", "#trapwatch", "#kahani"].forEach((h) => { const a = ps.querySelector(`a[href="${h}"]`); if (a) ps.prepend(a); });
+    const lv = ps.querySelector('a[href="#levels"]'); if (lv) lv.textContent = "Key levels";
   }
 
   function reorderPro() {
@@ -135,13 +134,13 @@
     if (!tw || $("#ctx")) return;
     const parent = tw.parentNode;
     const first = parent.querySelector(":scope > section:not([hidden])");
-    ["#trapwatch", "#levels", "#scanner", "#intraday", "#news", "#backtest"].forEach((id) => { const s = $(id); if (s && first && s !== first) parent.insertBefore(s, first); });
-    const keep = ["trapwatch", "levels", "scanner", "intraday", "news", "backtest"];
+    ["#kahani", "#trapwatch", "#levels"].forEach((id) => { const s = $(id); if (s && first && s !== first) parent.insertBefore(s, first); });
+    const keep = ["kahani", "trapwatch", "levels"];
     const ctx = Array.from(parent.querySelectorAll(":scope > section")).filter((s) => !s.hidden && !keep.includes(s.id));
     if (!ctx.length) return;
     const d = document.createElement("details");
     d.id = "ctx"; d.className = "ctx-wrap";
-    d.innerHTML = "<summary>Context (not predictive) — Global money flow, FII vs Retail, Price map</summary>";
+    d.innerHTML = "<summary>More detail — heavyweights, intraday, news, proven tests, positioning, price map</summary>";
     parent.appendChild(d);
     ctx.forEach((s) => d.appendChild(s));
     d.addEventListener("toggle", () => setTimeout(() => window.dispatchEvent(new Event("resize")), 60));
@@ -149,7 +148,7 @@
     if (ps) {
       ctx.forEach((s) => { const a = ps.querySelector(`a[href="#${s.id}"]`); if (a) a.remove(); });
       if (!ps.querySelector('a[href="#ctx"]')) {
-        const a = document.createElement("a"); a.href = "#ctx"; a.textContent = "Context";
+        const a = document.createElement("a"); a.href = "#ctx"; a.textContent = "More detail";
         a.addEventListener("click", () => { d.open = true; });
         ps.appendChild(a);
       }

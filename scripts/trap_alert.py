@@ -94,6 +94,9 @@ def main():
         for w in wlist:
             lv = wv.get(w["id"], {"n": 0, "hit": 0})
             lines.append(f"👀 <b>Watch (proven nahi)</b>: {w['title_hi']} → historically {w['hist_pct']}% din {'neeche' if w['dir'] == 'DOWN' else 'upar'} close ({w['hist_n']} din) · live {lv['hit']}/{lv['n']}")
+    stn = ((load("narrative.json", {}) or {}).get("instruments") or {}).get("SENSEX") or {}
+    if stn.get("verdict_hi") and lines:
+        lines.insert(0, f"📖 <b>Sensex daily story</b>: {stn['verdict_hi']}")
     if not hit and not force:
         print("No first-hour trap today - nothing sent.")
         return

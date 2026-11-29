@@ -82,6 +82,18 @@
     const l = rows[rows.length - 1], p = rows[rows.length - 2];
     return l ? { close: l.c, chg: p ? (l.c / p.c - 1) * 100 : null, asof: l.t } : { close: T.close, chg: null, asof: T.asof };
   }
+  function storyCard() {
+    const N = window.MP_STORY && window.MP_STORY();
+    const I = N && N.instruments && N.instruments[key];
+    if (!I) return "";
+    const cls = I.tone === "up" ? "up" : I.tone === "down" ? "down" : "flat";
+    return `<div class="s-card hero2 ${cls}"><div class="s-h">${esc(NAME[key])} · Market story (daily)</div>
+      <div class="big-verdict ${cls}" style="font-size:22px">${esc(I.verdict_hi)}</div>
+      <p class="lead">${esc(I.summary_hi)}</p>
+      <div class="s-h" style="margin-top:12px">Why?</div><ul class="ticks">${I.why_hi.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="s-h" style="margin-top:12px">Watch next</div><ul class="ticks">${I.watch_hi.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="hint">ICT framework ka daily reading — prediction nahi. Aaj ka intraday phase neeche hai.</p></div>`;
+  }
   function hero(px) {
     const A = (D.dir && D.dir.amd && D.dir.amd[key]) || {};
     const a = A.daily || {}, w = A.weekly || {};
@@ -103,15 +115,14 @@
       ${w.title_hi ? `<p class="hint"><b>Is week:</b> ${esc(w.title_hi)} — ${esc(w.line_hi || "")}${w.result ? ` (${esc(w.result)})` : ""}</p>` : ""}</div>`;
   }
   function trapDailyHi(d) {
-    const s = S();
     if (!d) return "Intraday data abhi available nahi.";
     const side = d.side === "PDH" ? "high" : "low";
-    const out = d.complete && d.side ? (d.back_inside ? " Aaj ka result: din range ke andar close hua ✓" : " Aaj ka result: din beyond close hua ✗") : "";
-    if (d.kind === "pending") return `Aaj ka pehla ghanta (9:15–10:15) abhi complete nahi hua. Kal ka high ${num(d.pdh)} · low ${num(d.pdl)}.`;
-    if (d.kind === "rejection") return `<b>Trap bana 🪤</b> — pehle ghante ne kal ka ${side} (${num(d.level)}) sweep karke wapas andar close kiya. Data: aise din <b>${s.daily_rej}</b> baar din range ke andar close hua (breakout hold hone par sirf ${s.daily_brk}).${out}`;
-    if (d.kind === "held") return `<b>Breakout hold 🚀</b> — pehle ghante ne kal ka ${side} (${num(d.level)}) break karke beyond hold kiya. Trap nahi. Data: aise din sirf ${s.daily_brk} baar wapas andar close hua.${out}`;
-    if (d.kind === "both") return "Pehle ghante ne kal ka high aur low dono tode — outside opening.";
-    return `Pehla ghanta kal ki range (${num(d.pdl)} – ${num(d.pdh)}) ke andar raha — aaj koi opening trap nahi.`;
+    const out = d.complete && d.side ? (d.back_inside ? " Result: din range ke andar close ✓" : " Result: din bahar close ✗") : "";
+    if (d.kind === "pending") return `First hour (9:15–10:15) abhi chal raha hai. Kal ka high ${num(d.pdh)} · low ${num(d.pdl)}.`;
+    if (d.kind === "rejection") return `<b>Fake move 🪤</b> — first hour ne kal ka ${side} (${num(d.level)}) toda aur wapas aa gaya. Matlab: ${side === "high" ? "upar" : "neeche"} ka move fail hua, market range mein rehna prefer karta hai.${out}`;
+    if (d.kind === "held") return `<b>Real move 🚀</b> — kal ka ${side} (${num(d.level)}) toota aur price wahin hold hua. Matlab: ${side === "high" ? "upar strength" : "neeche weakness"} hai, opposite trade mat socho.${out}`;
+    if (d.kind === "both") return "First hour ne dono side tode — volatile din.";
+    return `First hour kal ki range (${num(d.pdl)} – ${num(d.pdh)}) ke andar raha — abhi koi bada move start nahi hua.`;
   }
   function weekDone(ws) {
     if (!ws) return false;
@@ -121,17 +132,13 @@
     return today > fri || (today === fri && now.getUTCHours() >= 16);
   }
   function trapWeeklyHi(w) {
-    const s = S();
     if (!w) return "Weekly data abhi available nahi.";
-    const side = w.side === "PWH" ? "high" : "low";
-    const now = w.back_inside == null ? "" : weekDone(w.week_start)
-      ? ` Week ka result: ${w.back_inside ? "range ke andar close ✓ (trap sahi nikla)" : "beyond close ✗ (trap fail)"}.`
-      : ` Abhi price ${w.back_inside ? "range ke andar" : "range ke bahar"} hai.`;
-    if (w.kind === "pending") return `Week ka pehla din abhi complete nahi hua. Last week: high ${num(w.pwh)} · low ${num(w.pwl)}.`;
-    if (w.kind === "rejection") return `<b>Weekly trap active 🪤</b> — week ke pehle din ne last week ka ${side} (${num(w.level)}) sweep karke wapas andar close kiya. Data (since 2008): aise hafton mein <b>${s.weekly_rej}</b> baar week range ke andar close hua (hold hone par ${s.weekly_brk}).${now}`;
-    if (w.kind === "held") return `<b>Weekly breakout hold 🚀</b> — last week ka ${side} (${num(w.level)}) toot ke hold hua. Trap nahi. Data: aise hafton mein sirf ${s.weekly_brk} baar wapas andar close.${now}`;
-    if (w.kind === "both") return "Week ke pehle din ne last week ka high aur low dono tode.";
-    return `Week ka pehla din last week ki range (${num(w.pwl)} – ${num(w.pwh)}) ke andar raha — is week koi trap nahi.`;
+    const up = w.side === "PWH", done = weekDone(w.week_start);
+    if (w.kind === "pending") return `Week ka first day abhi chal raha hai. Last week: high ${num(w.pwh)} · low ${num(w.pwl)}.`;
+    if (w.kind === "rejection") return `<b>Weekly fake move 🪤</b> — last week ka ${up ? "high" : "low"} (${num(w.level)}) toda aur wapas aaya. Matlab: ${up ? "rally weak ho rahi hai, upar jaana mushkil" : "drop weak ho raha hai, neeche jaana mushkil"}.${done ? (w.back_inside ? " Week range ke andar close ✓" : " Week bahar close ✗") : ""}`;
+    if (w.kind === "held") return `<b>Weekly real move 🚀</b> — last week ka ${up ? "high" : "low"} (${num(w.level)}) toot ke hold hua. Matlab: ${up ? "rally" : "drop"} mein strength hai.`;
+    if (w.kind === "both") return "Week ke first day dono side toote — volatile week.";
+    return `Week last week ki range (${num(w.pwl)} – ${num(w.pwh)}) ke andar — consolidation.`;
   }
   function trapCard(T) {
     return `<div class="s-card"><div class="s-h">Trap watch 🪤 (proven)</div>
@@ -223,7 +230,7 @@
   function renderSimple() {
     const T = TI(), el = $("#simple");
     if (!T) { el.innerHTML = `<div class="s-card">Data abhi load nahi hua. Internet check karke refresh karein.</div>`; return; }
-    el.innerHTML = hero(priceNow(T))
+    el.innerHTML = storyCard() + hero(priceNow(T))
       + `<div class="s-grid">${trapCard(T)}${openingCard(T)}</div>`
       + levelsCard(T)
       + `<div class="s-grid">${structureCard(T)}${bigCard(T)}</div>`

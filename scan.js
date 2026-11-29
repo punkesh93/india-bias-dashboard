@@ -30,7 +30,7 @@
       <div class="ohlc"><span>Green first hour <b>${t.green}/${t.n}</b></span><span>Held above yesterday's high <b>${t.up}</b></span><span>Held below yesterday's low <b>${t.down}</b></span></div>
       <p class="body"><b>Read: ${esc(H.lean || "No clear edge")}</b> — ${esc(H.lean_why || "")}</p>
       <div class="scroll"><table class="bt-t"><tr><th>Stock</th><th>1st hour</th><th>Situation</th><th>Move</th></tr>${rows}</table></div>
-      <ul class="plain">${tests}</ul>
+      <details class="ctx-wrap"><summary>Tested heavyweight patterns (stats)</summary><ul class="plain">${tests}</ul></details>
       <p class="sub">Tested on 2 years of hourly data: does heavyweight confirmation or divergence at 10:15 say whether Sensex closes above or below its 10:15 price? A lean is shown only with ≥40 cases, |z| ≥ 2 and both halves agreeing.</p></div>`;
   }
   function heavySimple() {
@@ -78,7 +78,7 @@
       let h = "";
       const S = X.scan;
       if (X.heavy && X.heavy.today && X.heavy.today.n) {
-        h += heavySimple();
+        h += ""; // heavyweights shown in story
       } else if (S && S.rows) {
         const D = pick(S.rows, "daily").slice(0, 6), v = S.validation && S.validation.daily;
         h += `<div class="s-card"><div class="s-h">Stocks scanner 🔎 (aaj ka first hour)</div>${D.length

@@ -255,7 +255,7 @@ def main():
             ent[("weekly", key, w["week_start"])] = {"type": "weekly", "key": key, "date": w["week_start"], "kind": w["kind"], "back_inside": w.get("back_inside")}
     save("trap_log.json", {"since": log.get("since") or now_ist()[:10], "entries": sorted(ent.values(), key=lambda e: (e["date"], e["key"], e["type"]))})
     save("traps.json", out)
-    for mod_name in ("scanner", "heavy", "news", "direction"):
+    for mod_name in ("scanner", "heavy", "narrative", "news", "direction"):
         try:
             __import__(mod_name).main()
         except Exception as e:

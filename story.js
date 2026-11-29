@@ -1,0 +1,32 @@
+(function () {
+  "use strict";
+  const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const KEYS = ["SENSEX", "NIFTY", "BANKNIFTY"];
+  const NAME = { SENSEX: "Sensex", NIFTY: "Nifty 50", BANKNIFTY: "Bank Nifty" };
+  let N = null;
+  const keyNow = () => { try { const k = localStorage.getItem("mp_key"); return KEYS.includes(k) ? k : "SENSEX"; } catch (e) { return "SENSEX"; } };
+  async function get(p) { try { const r = await fetch(`${p}?v=${Date.now()}`); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+  function render() {
+    const box = document.getElementById("kahani"); if (!box) return;
+    const k = keyNow(), I = N && N.instruments && (N.instruments[k] || N.instruments.SENSEX);
+    if (!I) { box.innerHTML = ""; return; }
+    const t = N.tests || {};
+    const tl = (x) => (x ? `<li>${esc(x.title)}: ${esc(x.summary)} — <b>${esc(x.verdict)}</b></li>` : "");
+    const cls = I.tone === "up" ? "up" : I.tone === "down" ? "down" : "flat";
+    box.innerHTML = `<div class="sec-head"><h2>Story · ${NAME[k] || k}</h2><p>What the market is doing on the daily chart, why, and what would change the view. A reading, not a forecast.</p></div>
+      <div class="card"><div class="big-verdict ${cls}" style="font-size:22px">${esc(I.verdict)}</div><p class="body">${esc(I.summary)}</p>
+        <div class="ix-grid" style="margin-top:8px">
+          <div><h3>Why</h3><ul class="plain">${I.why.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+          <div><h3>Watch next</h3><ul class="plain">${I.watch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        </div>
+        <details class="ctx-wrap"><summary>How these ICT ideas tested on Indian data</summary><ul class="plain">${tl(t.quarters)}${tl(t.smt_high)}${tl(t.smt_low)}</ul></details>
+      </div>`;
+  }
+  window.MP_STORY = () => N;
+  (async function () {
+    N = await get("data/narrative.json");
+    render();
+    if (window.MP_RENDER) window.MP_RENDER();
+    document.addEventListener("click", (e) => { if (e.target.closest("#idxbar button")) setTimeout(render, 0); });
+  })();
+})();

@@ -1,0 +1,241 @@
+"""Market story in plain words (ICT daily framework): quarterly shift, dealing range + equilibrium, order flow,
+index SMT (Sensex/Nifty/Bank Nifty), weekly trap and heavyweights -> one verdict + what to watch.
+A reading, not a forecast. Quarterly shift and index SMT are also tested (weekly cache) and labelled honestly."""
+import math
+import re
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+
+from backtest import daily
+from common import load, now_ist, save
+from traps import frame
+
+IST = timezone(timedelta(hours=5, minutes=30))
+KEYS = ["SENSEX", "NIFTY", "BANKNIFTY"]
+NAME = {"SENSEX": "Sensex", "NIFTY": "Nifty 50", "BANKNIFTY": "Bank Nifty"}
+QM = {1: "Jan–Mar", 2: "Apr–Jun", 3: "Jul–Sep", 4: "Oct–Dec"}
+
+
+def f(x):
+    s = f"{abs(x):.0f}"
+    if len(s) > 3:
+        s = re.sub(r"(\d)(?=(\d\d)+$)", r"\1,", s[:-3]) + "," + s[-3:]
+    return ("-" if x < 0 else "") + s
+
+
+def mode(seg):
+    o, c, h, l = float(seg.o.iloc[0]), float(seg.c.iloc[-1]), float(seg.h.max()), float(seg.l.min())
+    rng = (h - l) or 1
+    net = c - o
+    return {"mode": "Consolidation" if abs(net) < 0.35 * rng else ("Rally" if net > 0 else "Drop"), "ret": round((c / o - 1) * 100, 1)}
+
+
+def quarters(df):
+    per = df.index.to_period("Q")
+    cur, prev = per[-1], per[per < per[-1]].max()
+    p, c = mode(df[per == prev]), mode(df[per == cur])
+    p["label"], c["label"] = f"{QM[prev.quarter]} {prev.year}", f"{QM[cur.quarter]} {cur.year}"
+    return p, c
+
+
+def dealing(df, n=60):
+    r = df.iloc[-n:]
+    lo, hi, c = float(r.l.min()), float(r.h.max()), float(df.c.iloc[-1])
+    return {"low": round(lo), "high": round(hi), "eq": round((lo + hi) / 2), "pos": int(round((c - lo) / (hi - lo) * 100)) if hi > lo else 50}
+
+
+def flow(df, n=20):
+    r = df.iloc[-n:]
+    up, dn = float((r.c - r.o).clip(lower=0).sum()), float((r.o - r.c).clip(lower=0).sum())
+    return "Buying" if up > 1.25 * dn else "Selling" if dn > 1.25 * up else "Mixed"
+
+
+def smt(frames):
+    H = {k: float(d.h.iloc[-10:].max()) > float(d.h.iloc[-30:-10].max()) for k, d in frames.items()}
+    L = {k: float(d.l.iloc[-10:].min()) < float(d.l.iloc[-30:-10].min()) for k, d in frames.items()}
+    if any(H.values()) and not all(H.values()):
+        return "bearish", [k for k in H if not H[k]]
+    if any(L.values()) and not all(L.values()):
+        return "bullish", [k for k in L if not L[k]]
+    if all(H.values()):
+        return "confirmed_up", []
+    if all(L.values()):
+        return "confirmed_down", []
+    return "none", []
+
+
+def verdict_of(z):
+    return "Holds" if z >= 2 else "Weak" if z >= 1 else "Not proven"
+
+
+def tests():
+    out = {}
+    d = daily("^BSESN")
+    q = d["c"].resample("QE").last().pct_change().dropna().values
+    s = np.sign(q)
+    flips = s[1:] != s[:-1]
+    pu = float((q > 0).mean())
+    p0 = 2 * pu * (1 - pu)
+    n, p = len(flips), float(flips.mean())
+    z = (p - p0) / math.sqrt(p0 * (1 - p0) / n)
+    out["quarters"] = {"title": "Quarterly shift (next quarter goes the other way)", "verdict": verdict_of(z),
+                       "summary": f"Sensex quarters since {d.index[0].year}: direction flipped {round(100 * p)}% of the time vs {round(100 * p0)}% expected by chance ({n} quarters, z {z:+.1f})."}
+    S, N, B = d, daily("^NSEI"), daily("^NSEBANK")
+    idx = S.index.intersection(N.index).intersection(B.index)
+    idx = idx[idx >= "2008-01-01"]
+    S, N, B = S.loc[idx], N.loc[idx], B.loc[idx]
+    sc = S["c"].values
+    fwd = np.full(len(sc), np.nan)
+    fwd[:-10] = (sc[10:] / sc[:-10] - 1) * 100
+    res = {"hi": {"div": [], "conf": []}, "lo": {"div": [], "conf": []}}
+    last = {"hi": -99, "lo": -99}
+    for t in range(20, len(idx) - 10):
+        for side in ("hi", "lo"):
+            col = "h" if side == "hi" else "l"
+            if side == "hi":
+                new = lambda df: df[col].iloc[t] > df[col].iloc[t - 20:t].max()
+            else:
+                new = lambda df: df[col].iloc[t] < df[col].iloc[t - 20:t].min()
+            if t - last[side] < 10 or not new(S):
+                continue
+            last[side] = t
+            res[side]["conf" if (new(N) and new(B)) else "div"].append(fwd[t])
+    for side, key, word, sign in (("hi", "smt_high", "high", 1), ("lo", "smt_low", "low", -1)):
+        a, b = np.array(res[side]["conf"]), np.array(res[side]["div"])
+        if len(a) > 10 and len(b) > 10:
+            se = math.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))
+            z = sign * (a.mean() - b.mean()) / se if se else 0.0
+            summ = f"When Sensex made a new 20-day {word}: next 10 days {a.mean():+.2f}% if Nifty and Bank Nifty confirmed vs {b.mean():+.2f}% if one failed ({len(a)} vs {len(b)} cases, z {z:+.1f})."
+        else:
+            z, summ = 0.0, "not enough cases"
+        out[key] = {"title": f"Index SMT at a new {word}", "verdict": verdict_of(z), "summary": summ}
+    return out
+
+
+def build(key, df, sm, T, H, TS):
+    q_prev, q_cur = quarters(df)
+    R, fl = dealing(df), flow(df)
+    s, failed = sm
+    F = T.get("focus") or {}
+    wk = T.get("weekly") or {}
+    up_w = wk.get("kind") == "rejection" and wk.get("side") == "PWH"
+    dn_w = wk.get("kind") == "rejection" and wk.get("side") == "PWL"
+    pos = R["pos"]
+    if pos >= 60:
+        side = "up"
+        if s == "bearish" or fl == "Selling" or up_w:
+            v, vh, tone = "Rally — signs of weakness", "Rally — par weakness ke signs ⚠️", "warn"
+            sm_en = "The bigger move is up, but stops above were taken or weakness is showing. ICT-style, chasing new longs here is risky; the risk of a retracement rises."
+            sm_hi = "Bada move upar hai, par upar ke stop-loss le liye gaye ya weakness ke signs hain. ICT ke hisaab se yahan naya buy chase karna risky — retracement ka risk badhta hai."
+        else:
+            v, vh, tone = "Rally in progress", "Rally chal rahi hai ⬆️", "up"
+            sm_en = "The move is up and the signs agree. ICT-style: interest on dips into discount, not chasing highs."
+            sm_hi = "Move upar hai aur signs saath hain. ICT style: dips (discount) pe interest, upar chase nahi."
+    elif pos <= 40:
+        side = "down"
+        if s == "bullish" or fl == "Buying" or dn_w:
+            v, vh, tone = "Drop — signs of strength", "Drop — par strength ke signs ⚠️", "warn"
+            sm_en = "The bigger move is down, but stops below were taken or strength is showing. Chasing new shorts here is risky; the risk of a bounce rises."
+            sm_hi = "Bada move neeche hai, par neeche ke stop-loss le liye gaye ya strength ke signs hain. Naya sell chase karna risky — bounce ka risk badhta hai."
+        else:
+            v, vh, tone = "Drop in progress", "Drop chal raha hai ⬇️", "down"
+            sm_en = "The move is down and the signs agree. ICT-style: interest on rallies into premium, not chasing lows."
+            sm_hi = "Move neeche hai aur signs saath hain. ICT style: rallies (premium) pe interest, neeche chase nahi."
+    else:
+        side = "flat"
+        v, vh, tone = "Consolidation — middle of the range", "Consolidation — range ke beech ↔️", "flat"
+        sm_en = "The market is ranging, waiting for a breakout. Stops are building at the range high and low."
+        sm_hi = "Market range mein hai — breakout ka wait. Range ke high aur low pe stop-loss jama ho rahe hain."
+    q_ok = TS.get("quarters", {}).get("verdict") == "Holds"
+    s_ok = TS.get("smt_high" if s == "bearish" else "smt_low", {}).get("verdict") == "Holds"
+    why = [f"Last quarter ({q_prev['label']}): {q_prev['mode']} ({q_prev['ret']:+.1f}%). This quarter ({q_cur['label']}): {q_cur['mode']} ({q_cur['ret']:+.1f}%)." + ("" if q_ok else " (Quarterly shift: ICT idea, not proven on Indian data.)"),
+           f"~3-month range {f(R['low'])}–{f(R['high'])}, equilibrium {f(R['eq'])}. Price is at {pos}% — {'premium (upper half)' if pos >= 50 else 'discount (lower half)'}.",
+           {"Buying": "Last 20 days: the big candles are green (buying).", "Selling": "Last 20 days: the big candles are red (selling).", "Mixed": "Last 20 days: big candles are mixed."}[fl]]
+    why_hi = [f"Last quarter ({q_prev['label']}): {q_prev['mode']} ({q_prev['ret']:+.1f}%). Is quarter ({q_cur['label']}): {q_cur['mode']} ({q_cur['ret']:+.1f}%)." + ("" if q_ok else " (Quarterly shift: ICT idea, Indian data pe proven nahi.)"),
+              f"~3 mahine ki range {f(R['low'])}–{f(R['high'])}, equilibrium {f(R['eq'])}. Price abhi {pos}% pe — {'premium (upper half)' if pos >= 50 else 'discount (lower half)'}.",
+              {"Buying": "Last 20 din: bade candles green (buying).", "Selling": "Last 20 din: bade candles red (selling).", "Mixed": "Last 20 din: bade candles mixed."}[fl]]
+    names = ", ".join(NAME[x] for x in failed)
+    smt_en = {"bearish": f"SMT: not all indices made the new high ({names} failed) — underlying weakness.",
+              "bullish": f"SMT: not all indices made the new low ({names} held) — underlying strength.",
+              "confirmed_up": "SMT: Sensex, Nifty and Bank Nifty all made new highs — rally confirmed.",
+              "confirmed_down": "SMT: all three indices made new lows — drop confirmed.",
+              "none": "SMT: no new high or low recently — nothing to compare."}[s]
+    smt_hi = {"bearish": f"SMT: teeno indices ne new high nahi banaya ({names} fail) — underlying weakness.",
+              "bullish": f"SMT: teeno indices ne new low nahi banaya ({names} hold) — underlying strength.",
+              "confirmed_up": "SMT: Sensex, Nifty, Bank Nifty teeno new high pe — rally confirmed.",
+              "confirmed_down": "SMT: teeno new low pe — drop confirmed.",
+              "none": "SMT: haal mein new high/low nahi — compare karne ko kuch nahi."}[s]
+    if s in ("bearish", "bullish") and not s_ok:
+        smt_en += " (ICT idea, not proven on Indian data.)"
+        smt_hi += " (ICT idea, proven nahi.)"
+    why.append(smt_en)
+    why_hi.append(smt_hi)
+    if wk.get("kind") in ("rejection", "held") and wk.get("level"):
+        lv, hs = f(wk["level"]), wk.get("side") == "PWH"
+        if wk["kind"] == "rejection":
+            why.append(f"This week: last week's {'high' if hs else 'low'} {lv} was swept and price came back — fake move {'up (rally weakening)' if hs else 'down (drop weakening)'}.")
+            why_hi.append(f"Is week last week ka {'high' if hs else 'low'} {lv} sweep hoke wapas aaya — fake move {'upar (rally weak ho rahi)' if hs else 'neeche (drop weak ho raha)'}.")
+        else:
+            why.append(f"This week: last week's {'high' if hs else 'low'} {lv} broke and held — real {'strength up' if hs else 'weakness down'}.")
+            why_hi.append(f"Is week last week ka {'high' if hs else 'low'} {lv} toot ke hold hua — real move, {'rally mein strength' if hs else 'drop mein strength'}.")
+    if key == "SENSEX" and H.get("n") and H.get("date") == (T.get("daily") or {}).get("date"):
+        g, n = H.get("green", 0), H["n"]
+        word = "weak" if g <= 3 else "strong" if g >= 7 else "mixed"
+        why.append(f"Top 10 heavyweights: {g}/{n} green in the first hour — {word}.")
+        why_hi.append(f"Top 10 heavyweights mein se {g} ka first hour green — {word}.")
+    a = (F.get("above") or [None])[0]
+    b = (F.get("below") or [None])[0]
+    yh, yl = (F.get("range1y") or {}).get("high"), (F.get("range1y") or {}).get("low")
+    watch, watch_hi = [], []
+    if side == "up":
+        if a:
+            watch.append(f"Target above (liquidity): {a['name']} {f(a['price'])}"); watch_hi.append(f"Upar target (liquidity): {a['name']} {f(a['price'])}")
+        if yh and (not a or abs(yh - a["price"]) > 1):
+            watch.append(f"Bigger target: 1-year high {f(yh)}"); watch_hi.append(f"Bada target: 1-year high {f(yh)}")
+        if b:
+            watch.append(f"First warning: {b['name']} {f(b['price'])} breaks"); watch_hi.append(f"First warning: {b['name']} {f(b['price'])} toota")
+        watch.append(f"View changes: daily close below {f(R['eq'])} (equilibrium)"); watch_hi.append(f"View change: daily close {f(R['eq'])} (equilibrium) ke neeche")
+    elif side == "down":
+        if b:
+            watch.append(f"Target below (liquidity): {b['name']} {f(b['price'])}"); watch_hi.append(f"Neeche target (liquidity): {b['name']} {f(b['price'])}")
+        if yl and (not b or abs(yl - b["price"]) > 1):
+            watch.append(f"Bigger target: 1-year low {f(yl)}"); watch_hi.append(f"Bada target: 1-year low {f(yl)}")
+        if a:
+            watch.append(f"First warning: {a['name']} {f(a['price'])} breaks"); watch_hi.append(f"First warning: {a['name']} {f(a['price'])} toota")
+        watch.append(f"View changes: daily close above {f(R['eq'])} (equilibrium)"); watch_hi.append(f"View change: daily close {f(R['eq'])} (equilibrium) ke upar")
+    else:
+        watch = [f"Daily close above {f(R['high'])} (range high) = rally starts", f"Daily close below {f(R['low'])} (range low) = drop starts", "Until then: no edge in the middle of the range"]
+        watch_hi = [f"Range high {f(R['high'])} ke upar daily close = rally start", f"Range low {f(R['low'])} ke neeche daily close = drop start", "Tab tak: range ke beech koi edge nahi"]
+    return {"verdict": v, "verdict_hi": vh, "tone": tone, "summary": sm_en, "summary_hi": sm_hi, "why": why, "why_hi": why_hi,
+            "watch": watch, "watch_hi": watch_hi, "range": R, "flow": fl, "smt": s, "quarters": {"prev": q_prev, "cur": q_cur}}
+
+
+def main():
+    old = load("narrative.json", {}) or {}
+    TS, tested = old.get("tests") or {}, old.get("tested")
+    week_ago = (datetime.now(IST) - timedelta(days=7)).strftime("%Y-%m-%d")
+    if not TS or (tested or "")[:10] < week_ago:
+        try:
+            TS, tested = tests(), now_ist()
+            for k, t in TS.items():
+                print(f"   test {k}: {t['verdict']} — {t['summary']}")
+        except Exception as e:
+            print(f"   tests failed: {e}")
+    frames = {k: frame(k) for k in KEYS}
+    frames = {k: d for k, d in frames.items() if d is not None and len(d) > 80}
+    sm = smt(frames)
+    T = (load("traps.json", {}) or {}).get("instruments") or {}
+    H = (load("heavy.json", {}) or {}).get("today") or {}
+    inst = {k: build(k, d, sm, T.get(k) or {}, H, TS) for k, d in frames.items()}
+    save("narrative.json", {"generated": now_ist(), "tested": tested, "tests": TS, "instruments": inst})
+    for k, s in inst.items():
+        print(f"\n{NAME[k]}: {s['verdict_hi']}\n   {s['summary_hi']}")
+        for w in s["why_hi"]:
+            print(f"   • {w}")
+        for w in s["watch_hi"]:
+            print(f"   → {w}")
+
+
+if __name__ == "__main__":
+    main()
