@@ -72,3 +72,28 @@ ul.plain li { margin: 6px 0; }
 .amd span.done { color: var(--soft); background: rgba(148,163,184,.08); }
 .amd span.now { color: var(--text); border-color: rgba(139,156,255,.7); background: rgba(139,156,255,.16); font-weight: 700; }
 .amd span.skip { opacity: .45; text-decoration: line-through; }
+
+
+/* Zen view */
+.zen { padding: 40px 8px 28px; text-align: center; }
+.zen-name { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); }
+.zen-px { font-size: 46px; font-weight: 300; margin: 10px 0 0; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.zen-chg { font-size: 15px; font-weight: 400; margin-left: 10px; vertical-align: middle; }
+.zen-chg.up { color: var(--bull); } .zen-chg.down { color: var(--bear); }
+.zen-verdict { font-size: 21px; font-weight: 500; margin: 34px 0 6px; }
+.zen-line { font-size: 15px; color: var(--soft); }
+.zen-stones { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 40px 0 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stone { padding: 20px 8px; display: grid; gap: 6px; min-width: 0; }
+.stone + .stone { border-left: 1px solid var(--line); }
+.stone span { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.stone b { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.stone small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.zen-watch { font-size: 13px; color: var(--muted); }
+.zen-more { margin-top: 18px; }
+.zen-more > summary { cursor: pointer; color: var(--muted); font-size: 13px; text-align: center; list-style: none; padding: 14px; letter-spacing: .05em; }
+.zen-more > summary::-webkit-details-marker { display: none; }
+@media (max-width: 560px) {
+  .zen-px { font-size: 40px; }
+  .zen-stones { grid-template-columns: 1fr; }
+  .stone + .stone { border-left: 0; border-top: 1px solid var(--line); }
+}

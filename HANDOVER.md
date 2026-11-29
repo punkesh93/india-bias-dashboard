@@ -128,3 +128,43 @@ Sensex 10:15 bias table (all 6 situations ≈ coin flip), heavyweight patterns (
 - Optional: India "Time Machine" odds for the rest of the day; personal risk/position-size calculator (private use only).
 - Launch decisions (later): SEBI route — public daily Lean UP/DOWN is close to a recommendation (needs RA registration);
   data licensing; public Telegram channel; Lovable + Supabase login/paywall.
+
+
+## Update — 29 Nov 2026 (v11 → v14, Zen)
+New pieces:
+- scanner.py (49 large caps; weekly-cached stock validation), heavy.py (top-10 Sensex heavyweights at 10:15),
+  breadth.py (do heavyweights confirm Sensex's new highs/lows, daily + weekly), news.py (market-moving headlines, weighted),
+  direction.py (10:15 Sensex bias table, AMD phase, 70% range, frozen WATCH signals, bias_log.json),
+  narrative.py (Market Story — ICT daily framework in plain words), research_v13.py / research_v14.py.
+- traps.py chain now: scanner → heavy → breadth → narrative → news → direction.
+- Presentation: Simple = Zen view (one verdict, 3 'stones': Aaj · Range · Levels, one view-change line; everything else under
+  'Detail dekho'). Pro = Story · Trap Watch · Key levels; everything else under 'More detail'. Telegram = Zen (short).
+- Hinglish rule: English market terms (weakness, strength, fake move, real move, range, liquidity) + simple Hindi connectors.
+
+New results:
+- Stocks validate the trap: daily 70% vs 28% back inside (10,983 vs 14,015 cases), weekly 64% vs 37%.
+- Sensex 10:15 bias table: all 6 situations ≈ coin flip. Heavyweight 10:15 patterns: no edge.
+- Quarterly shift (ICT): not proven. Index SMT (Sensex/Nifty/Bank Nifty): not proven.
+- Heavyweight breadth at new highs/lows: daily highs weak (11% vs 4% stayed top), weekly no edge.
+  Fact: new 20-day Sensex highs were exceeded within 10 days ~9 of 10 times.
+- v13 trap ablation (location, room, weekly bias, inducement; index + 49 stocks): NO layer made the trap a profitable
+  trade after costs. Use the trap to read the range, not as an entry.
+- PROVEN (v13): daily opening gap (NDOG) — prior close touched same day: Sensex 52% vs 45% control (z 5.0),
+  Nifty 51% vs 41% (z 7.1). Weekly gap (NWOG): no edge.
+- v14 gap-fill as a trade (enter at open, target prior close):
+  - INDEX stop = gap size (1:1): -0.037R after 0.03% (z -0.9, halves [0.075, -0.151]) -> No edge
+  - INDEX stop = gap size (1:1) · big gaps: +0.013R after 0.03% (z 0.8, halves [0.032, -0.006]) -> No edge
+  - INDEX stop = gap size (1:1) · small gaps: -0.066R after 0.03% (z -1.0, halves [0.096, -0.238]) -> No edge
+  - INDEX stop = 0.5 ADR: +0.003R after 0.03% (z -0.0, halves [0.084, -0.08]) -> No edge
+  - INDEX stop = 0.5 ADR · big gaps: +0.085R after 0.03% (z 1.5, halves [0.118, 0.053]) -> No edge
+  - INDEX stop = 0.5 ADR · small gaps: -0.045R after 0.03% (z -1.0, halves [0.091, -0.19]) -> No edge
+  - STOCKS stop = gap size (1:1): -0.048R after 0.03% (z -2.7, halves [-0.007, -0.084]) -> No edge
+  - STOCKS stop = gap size (1:1) · big gaps: -0.012R after 0.03% (z -1.7, halves [0.007, -0.026]) -> No edge
+  - STOCKS stop = gap size (1:1) · small gaps: -0.061R after 0.03% (z -3.2, halves [-0.011, -0.105]) -> No edge
+  - STOCKS stop = 0.5 ADR: -0.014R after 0.03% (z -1.2, halves [0.022, -0.044]) -> No edge
+  - STOCKS stop = 0.5 ADR · big gaps: +0.007R after 0.03% (z -2.0, halves [0.045, -0.022]) -> No edge
+  - STOCKS stop = 0.5 ADR · small gaps: -0.021R after 0.03% (z -1.2, halves [0.014, -0.052]) -> No edge
+- Silver Bullet (09:30–10:30, 13:30–14:30 IST, existing 15m rule) frozen; live-only stats from 2026-11-29 in intraday.json.
+
+Proven list now: first-hour extreme (78%), daily trap (71% / stocks 70%), weekly trap (61–64%), daily gap fill (NDOG),
+calibrated reach odds. Everything directional remains unproven.

@@ -111,6 +111,14 @@ def daily_trap(I, df=None):
             pdh, pdl = round(float(prev.h.iloc[-1]), 2), round(float(prev.l.iloc[-1]), 2)  # official daily bar
     tb = [b for b in I.get("bars", []) if datetime.fromtimestamp(b["t"], timezone.utc).strftime("%Y-%m-%d") == day]
     base = {"date": day, "pdh": pdh, "pdl": pdl}
+    if tb and df is not None and day:
+        _prev = df[df.index < pd.Timestamp(day)]
+        if len(_prev) >= 15:
+            _pc, _o = float(_prev.c.iloc[-1]), float(tb[0]["o"])
+            _adr = float((_prev.h - _prev.l).iloc[-14:].mean())
+            _hi, _lo = max(b["h"] for b in tb), min(b["l"] for b in tb)
+            base.update({"open": round(_o, 2), "prev_close": round(_pc, 2), "gap": round(_o - _pc, 2),
+                         "gap_adr": round(abs(_o - _pc) / _adr, 2) if _adr else 0.0, "gap_filled": bool(_lo <= _pc <= _hi)})
     if len(tb) < 4 or pdh is None:
         return {**base, "kind": "pending"}
     fh = tb[:4]
@@ -226,9 +234,13 @@ def main():
         base = {"since": 1997, "3": {"up": 60, "avg": 3.2}, "6": {"up": 67, "avg": 6.8}, "12": {"up": 71, "avg": 14.3}}
     facts = " ".join((load("research_v8.json", {}) or {}).get("facts", []))
     f5, f20, f60 = grab(facts, r"within 5 days (\d+%), 20 days (\d+%), 60 days (\d+%)", ("31%", "43%", "49%"))
+    GAPS = {}
+    for g in (load("research_v13.json", {}) or {}).get("gaps", []):
+        if "NDOG" in g.get("label", "") and "full gap" in g.get("label", ""):
+            GAPS["SENSEX" if g["label"].startswith("Sensex") else "NIFTY"] = {"fill": g["real"], "control": g["control"], "n": g["n"]}
     out = {"generated": now_ist(),
            "stats": {"first_hour": fh, "daily_rej": dr, "daily_brk": db, "weekly_rej": ws["rej"], "weekly_brk": ws["brk"],
-                     "base": base, "fvg": {"fill5": f5, "fill20": f20, "fill60": f60}},
+                     "base": base, "fvg": {"fill5": f5, "fill20": f20, "fill60": f60}, "gaps": GAPS},
            "instruments": {}}
     tables = FOC.tables()
     for key in KEYS:

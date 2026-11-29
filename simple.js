@@ -82,6 +82,39 @@
     const l = rows[rows.length - 1], p = rows[rows.length - 2];
     return l ? { close: l.c, chg: p ? (l.c / p.c - 1) * 100 : null, asof: l.t } : { close: T.close, chg: null, asof: T.asof };
   }
+  function zenView(T) {
+    const N = window.MP_STORY && window.MP_STORY();
+    const I = (N && N.instruments && N.instruments[key]) || {};
+    const px = priceNow(T), d = T.daily || {}, F = T.focus || {}, s = S();
+    const a = (F.above || [])[0], b = (F.below || [])[0];
+    const up = ((I.range || {}).pos || 50) >= 50;
+    const hint = { warn: up ? "Naya buy chase mat karo." : "Naya sell chase mat karo.", up: "Dips pe dekho, chase nahi.",
+                   down: "Rallies pe dekho, chase nahi.", flat: "Range ke edges dekho, beech mein nahi." }[I.tone] || "";
+    const sd = d.side === "PDH" ? "↑" : "↓", sw = d.side === "PDH" ? "high" : "low";
+    const today = d.kind === "rejection" ? ["Fake move " + sd, `Kal ka ${sw} sweep, wapas andar`]
+      : d.kind === "held" ? ["Real move " + sd, `Kal ka ${sw} toot ke hold`]
+      : d.kind === "both" ? ["Volatile", "Dono side sweep"]
+      : d.kind === "pending" ? ["Wait", "First hour 9:15–10:15"] : ["Range day", "Kal ki range ke andar"];
+    const gs = (s.gaps || {})[key];
+    const gap = d.gap_adr >= 0.2 ? `Gap ${d.gap > 0 ? "up" : "down"} ${num(Math.abs(d.gap))} · ${d.gap_filled ? "filled ✓" : gs ? gs.fill + "% din fill" : "open"}` : "";
+    const dt = D.dir && D.dir.today, nx = D.dir && D.dir.next;
+    const range = key === "SENSEX" && dt && dt.phase === "after-first-hour" && dt.lo70 ? [num(dt.lo70) + " – " + num(dt.hi70), "baaki din (70%)"]
+      : key === "SENSEX" && nx ? [num(nx.low70) + " – " + num(nx.high70), "next session (70%)"]
+      : ["±" + (F.adr_pct || "–") + "%", "typical daily move"];
+    const view = (I.watch_hi || []).find((x) => /View change|daily close/.test(x)) || "";
+    return `<div class="zen">
+      <div class="zen-name">${esc(NAME[key])}</div>
+      <div class="zen-px">${num(px.close, 0)}${px.chg != null ? `<span class="zen-chg ${px.chg >= 0 ? "up" : "down"}">${pct(px.chg)}</span>` : ""}</div>
+      <div class="zen-verdict">${esc(I.verdict_hi || "")}</div>
+      <div class="zen-line">${esc(hint)}</div>
+      <div class="zen-stones">
+        <div class="stone"><span>Aaj</span><b>${esc(today[0])}</b><small>${esc(gap || today[1])}</small></div>
+        <div class="stone"><span>Range</span><b>${esc(range[0])}</b><small>${esc(range[1])}</small></div>
+        <div class="stone"><span>Levels</span><b>${a ? "↑ " + num(a.price) : "—"}</b><small>${b ? "↓ " + num(b.price) : ""}</small></div>
+      </div>
+      <div class="zen-watch">${esc(view)}</div>
+    </div>`;
+  }
   function storyCard() {
     const N = window.MP_STORY && window.MP_STORY();
     const I = N && N.instruments && N.instruments[key];
@@ -230,12 +263,12 @@
   function renderSimple() {
     const T = TI(), el = $("#simple");
     if (!T) { el.innerHTML = `<div class="s-card">Data abhi load nahi hua. Internet check karke refresh karein.</div>`; return; }
-    el.innerHTML = storyCard() + hero(priceNow(T))
+    el.innerHTML = zenView(T) + `<details class="zen-more"><summary>Detail dekho ⌄</summary>` + storyCard() + hero(priceNow(T))
       + `<div class="s-grid">${trapCard(T)}${openingCard(T)}</div>`
       + levelsCard(T)
       + `<div class="s-grid">${structureCard(T)}${bigCard(T)}</div>`
       + `<div class="s-grid">${posCard()}${notesCard()}</div>`
-      + (window.MP_SCAN ? window.MP_SCAN.simple() : "") + provenCard()
+      + (window.MP_SCAN ? window.MP_SCAN.simple() : "") + provenCard() + "</details>"
       + `<button class="cta" id="goPro">Full map dekho → Pro mode</button>` + DISC_HI;
     $("#goPro").onclick = () => setMode("pro");
   }
