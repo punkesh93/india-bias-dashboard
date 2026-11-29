@@ -111,3 +111,28 @@ ul.plain li { margin: 6px 0; }
 /* Zen direction */
 .zen-trend { font-size: 13px; color: var(--muted); margin-top: 14px; }
 .zen-dot.range, .zen-dot.wait { background: var(--muted); }
+
+
+/* Chart map + light TradingView theme */
+.zen-chart { height: 300px; margin: 6px 0 18px; }
+.map-chart { height: 380px; }
+html.light, html.light body {
+  --text: #1d1d1d; --soft: #3b3b3b; --muted: #6e6e6e; --line: #cdcdcd; --neu: #6e6e6e;
+  --bull: #2e9e4f; --bear: #c62828; --warn: #b26a00;
+  background: #e3e3e3 !important; color: #1d1d1d;
+}
+html.light #appbar, html.light .appbar, html.light header { background: #e3e3e3 !important; border-color: #cdcdcd !important; box-shadow: none !important; }
+html.light .s-card, html.light .card, html.light .ctx-wrap, html.light .hero2, html.light .who-i, html.light .kzc, html.light .lv, html.light .base3 > div {
+  background: #efefef !important; border-color: #d2d2d2 !important; box-shadow: none !important; }
+html.light .idx, html.light .mode, html.light .mode button, html.light .psub a, html.light .iconbtn, html.light .fresh {
+  background: #f2f2f2 !important; color: #333 !important; border-color: #cdcdcd !important; }
+html.light .idx.on, html.light .mode button.on, html.light .psub a.on { background: #3d3db8 !important; color: #fff !important; border-color: #3d3db8 !important; }
+html.light .big-verdict.up, html.light .chg.up, html.light .zen-chg.up { color: #2e9e4f !important; }
+html.light .big-verdict.down, html.light .chg.down, html.light .zen-chg.down { color: #c62828 !important; }
+html.light .big-verdict.flat { color: #1d1d1d !important; }
+html.light .lvl-row.cur, html.light .cur-row td { color: #3d3db8 !important; }
+html.light .tag.flat, html.light .chipx.flat, html.light .trap-k.none { background: #e2e2e2 !important; color: #444 !important; }
+html.light .disc, html.light .hint, html.light .sub, html.light .muted { color: #6e6e6e !important; }
+html.light a { color: #3d3db8; }
+html.light .zen-dot.up { background: #2e9e4f; } html.light .zen-dot.down { background: #c62828; }
+#themeBtn { font-size: 15px; line-height: 1; }

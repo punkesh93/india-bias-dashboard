@@ -232,7 +232,7 @@ def main():
         en, hi = narrate(today)
         today = {k: v for k, v in today.items() if not k.startswith("_")}
         today["story"], today["story_hi"] = en, hi
-        recent = df[df.index.date >= days[-5]] if len(days) >= 5 else df
+        recent = df[df.index.date >= days[-10]] if len(days) >= 10 else df
         bars = [{"t": int(ts.timestamp()) + 19800, "o": round(float(r.o), 2), "h": round(float(r.h), 2),
                  "l": round(float(r.l), 2), "c": round(float(r.c), 2)} for ts, r in recent.iterrows()]
         out["instruments"][key] = {

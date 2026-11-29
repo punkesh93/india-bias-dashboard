@@ -114,6 +114,7 @@
         <div class="stone"><span>Range</span><b>${esc(range[0])}</b><small>${esc(range[1])}</small></div>
         <div class="stone"><span>Levels</span><b>${a ? "↑ " + num(a.price) : "—"}</b><small>${b ? "↓ " + num(b.price) : ""}</small></div>
       </div>
+      <div id="zenChart" class="zen-chart"></div>
       <div class="zen-watch">${esc(view)}</div>
     </div>`;
   }
@@ -273,6 +274,7 @@
       + (window.MP_SCAN ? window.MP_SCAN.simple() : "") + provenCard() + "</details>"
       + `<button class="cta" id="goPro">Full map dekho → Pro mode</button>` + DISC_HI;
     $("#goPro").onclick = () => setMode("pro");
+    if (window.MP_MAP) window.MP_MAP.draw(document.getElementById("zenChart"), key, 300);
   }
 
   /* ---------- Learn ---------- */

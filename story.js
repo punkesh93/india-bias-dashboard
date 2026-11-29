@@ -15,6 +15,7 @@
     const cls = I.tone === "up" ? "up" : I.tone === "down" ? "down" : "flat";
     box.innerHTML = `<div class="sec-head"><h2>Story · ${NAME[k] || k}</h2><p>What the market is doing on the daily chart, why, and what would change the view. A reading, not a forecast.</p></div>
       <div class="card" style="margin-bottom:12px"><div class="big-verdict ${({ up: "up", down: "down" })[(I.clarity || {}).state] || "flat"}" style="font-size:24px">${esc((I.clarity || {}).head || "")}</div><p class="body">${esc((I.clarity || {}).why || "")}</p></div>
+      <div class="card" style="margin-bottom:12px"><div id="proChart" class="map-chart"></div></div>
       <div class="card"><div class="big-verdict ${cls}" style="font-size:18px">Bigger trend: ${esc(I.verdict)}</div><p class="body">${esc(I.summary)}</p>
         <div class="ix-grid" style="margin-top:8px">
           <div><h3>Why</h3><ul class="plain">${I.why.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
@@ -22,6 +23,7 @@
         </div>
         <details class="ctx-wrap"><summary>How these ICT ideas tested on Indian data</summary><ul class="plain">${tl(t.quarters)}${tl(t.smt_high)}${tl(t.smt_low)}</ul></details>
       </div>`;
+    if (window.MP_MAP) window.MP_MAP.draw(document.getElementById("proChart"), k, 380);
   }
   window.MP_STORY = () => N;
   (async function () {
