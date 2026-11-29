@@ -32,17 +32,15 @@
   }
   function weeklyText(w, s) {
     if (!w) return `<p class="muted">No weekly data.</p>`;
-    const side = w.side === "PWH" ? "high" : "low", k = KL[w.kind] || KL.inside;
-    let p;
-    if (w.kind === "pending") p = "The first day of the week is not complete yet.";
-    else if (w.kind === "rejection") p = `The first day swept last week's ${side} (${num(w.level)}) and closed back inside. Since 2008 the week then closed back inside ${s.weekly_rej} of the time (vs ${s.weekly_brk} when the sweep held).`;
-    else if (w.kind === "held") p = `The first day broke last week's ${side} (${num(w.level)}) and held beyond. Historically the week closed back inside only ${s.weekly_brk} of the time.`;
-    else if (w.kind === "both") p = "The first day traded beyond both last week's high and low.";
-    else p = "The first day stayed inside last week's range — no weekly sweep.";
-    const now = w.back_inside == null ? "" : weekDone(w.week_start)
-      ? `<p class="sub"><b>Outcome:</b> the week closed ${w.back_inside ? "back inside ✓ (trap played out)" : "beyond ✗ (trap failed)"} at ${num(w.close)}.</p>`
-      : `<p class="sub">Now: price is ${w.back_inside ? "back inside" : "beyond"} the level (close ${num(w.close)}).</p>`;
-    return `<span class="trap-k ${k[1]}">${k[0]}</span><div class="ohlc"><span>Last week high <b>${num(w.pwh)}</b></span><span>low <b>${num(w.pwl)}</b></span></div><p class="body">${p}</p>${now}`;
+    const up = w.side === "PWH", k = KL[w.kind] || KL.inside, done = weekDone(w.week_start);
+    const M = { pending: "The first day of the week is still forming.",
+      rejection: `The week's first day pushed past last week's ${up ? "high" : "low"} (${num(w.level)}) and came back — a fake move. Meaning: the ${up ? "rally is weakening; going higher gets harder" : "drop is weakening; going lower gets harder"}.`,
+      held: `Last week's ${up ? "high" : "low"} (${num(w.level)}) broke and held — a real move, ${up ? "strength up" : "weakness down"}.`,
+      both: "The first day broke both sides of last week's range — a volatile week.",
+      inside: "The week is inside last week's range — consolidation." };
+    const stat = w.kind === "rejection" ? `History: ${s.weekly_rej} of such weeks closed back inside.` : w.kind === "held" ? `History: only ${s.weekly_brk} came back inside.` : "";
+    const out = w.back_inside == null ? "" : done ? `<p class="sub">Result: the week closed ${w.back_inside ? "back inside ✓ (trap played out)" : "beyond ✗ (trap failed)"}.</p>` : `<p class="sub">Now: ${w.back_inside ? "back inside" : "beyond"} the level.</p>`;
+    return `<span class="trap-k ${k[1]}">${k[0]}</span><p class="body">${M[w.kind] || M.inside}</p>${stat ? `<p class="sub">${stat}</p>` : ""}${out}`;
   }
 
   function renderTrap() {

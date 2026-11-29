@@ -148,7 +148,7 @@ def build(key, df, sm, T, H, TS):
         sm_en = "The market is ranging, waiting for a breakout. Stops are building at the range high and low."
         sm_hi = "Market range mein hai — breakout ka wait. Range ke high aur low pe stop-loss jama ho rahe hain."
     q_ok = TS.get("quarters", {}).get("verdict") == "Holds"
-    s_ok = TS.get("smt_high" if s == "bearish" else "smt_low", {}).get("verdict") == "Holds"
+    s_ok = TS.get("smt_high" if s in ("bearish", "confirmed_up") else "smt_low", {}).get("verdict") == "Holds"
     why = [f"Last quarter ({q_prev['label']}): {q_prev['mode']} ({q_prev['ret']:+.1f}%). This quarter ({q_cur['label']}): {q_cur['mode']} ({q_cur['ret']:+.1f}%)." + ("" if q_ok else " (Quarterly shift: ICT idea, not proven on Indian data.)"),
            f"~3-month range {f(R['low'])}–{f(R['high'])}, equilibrium {f(R['eq'])}. Price is at {pos}% — {'premium (upper half)' if pos >= 50 else 'discount (lower half)'}.",
            {"Buying": "Last 20 days: the big candles are green (buying).", "Selling": "Last 20 days: the big candles are red (selling).", "Mixed": "Last 20 days: big candles are mixed."}[fl]]
@@ -166,7 +166,7 @@ def build(key, df, sm, T, H, TS):
               "confirmed_up": "SMT: Sensex, Nifty, Bank Nifty teeno new high pe — rally confirmed.",
               "confirmed_down": "SMT: teeno new low pe — drop confirmed.",
               "none": "SMT: haal mein new high/low nahi — compare karne ko kuch nahi."}[s]
-    if s in ("bearish", "bullish") and not s_ok:
+    if s != "none" and not s_ok:
         smt_en += " (ICT idea, not proven on Indian data.)"
         smt_hi += " (ICT idea, proven nahi.)"
     why.append(smt_en)

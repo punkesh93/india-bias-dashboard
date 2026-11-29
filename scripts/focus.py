@@ -57,7 +57,7 @@ def focus(df, tbl):
     def add(name, tf, price, taken=False):
         C.append({"name": name, "tf": tf, "price": round(float(price), 2), "taken": bool(taken)})
 
-    add("Today's high", "today", t["h"]); add("Today's low", "today", t["l"])
+    add("Last session high", "today", t["h"]); add("Last session low", "today", t["l"])
     add("This week's high", "week", tw["h"].max()); add("This week's low", "week", tw["l"].min())
     for lab, tf, P, Cur in (("Last week's", "week", lw, tw), ("Last month's", "month", lm, tm), ("Last quarter's", "quarter", lq, tq)):
         if P is not None:
