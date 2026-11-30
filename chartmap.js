@@ -145,7 +145,9 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeFull(); });
 
   (async function () {
-    [X.intra, X.traps] = await Promise.all([get("data/intraday.json"), get("data/traps.json")]);
+    [X.intra, X.traps, X.pre] = await Promise.all([get("data/intraday.json"), get("data/traps.json"), get("data/preopen.json")]);
+    window.MP_PRE = () => X.pre;
+    if (window.MP_RENDER) window.MP_RENDER();
     drawAll();
     document.addEventListener("click", (e) => { if (e.target.closest("#idxbar button")) setTimeout(drawAll, 50); });
   })();

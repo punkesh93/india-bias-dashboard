@@ -108,6 +108,7 @@
       <div class="zen-px">${num(px.close, 0)}${px.chg != null ? `<span class="zen-chg ${px.chg >= 0 ? "up" : "down"}">${pct(px.chg)}</span>` : ""}</div>
       <div class="zen-verdict"><i class="zen-dot ${({ up: "up", down: "down" })[cl.state] || "flat"}"></i>${esc(cl.head_hi || "")}</div>
       <div class="zen-line">${esc(cl.why_hi || "")}</div>
+      ${(() => { const P = window.MP_PRE && window.MP_PRE(); const t = new Date(Date.now() + 330 * 60000).toISOString(); return P && key === "SENSEX" && P.date === t.slice(0, 10) && t.slice(11, 16) < "15:30" ? `<div class="zen-pre">🌅 ${esc(P.head_hi)}<small>${esc((P.lines_hi || []).slice(0, 2).join(" · "))}</small></div>` : ""; })()}
       <div class="zen-trend">Bada trend: ${esc((I.verdict_hi || "").replace(/[\u2190-\u21FF\u2B00-\u2BFF\u2600-\u27BF\uFE0F]/g, "").trim())} · ${esc(hint)}</div>
       <div class="zen-stones">
         <div class="stone"><span>${d.date === new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10) ? "Aaj" : "Last session"}</span><b>${esc(today[0])}</b><small>${esc(gap || today[1])}</small></div>
