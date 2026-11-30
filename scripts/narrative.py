@@ -113,13 +113,31 @@ def tests():
     return out
 
 
-def clarity(T):
+def clarity(T, df=None, key="SENSEX"):
+    now = datetime.now(IST)
+    today, hm = now.strftime("%Y-%m-%d"), now.strftime("%H:%M")
+    nm = NAME.get(key, key)
     d = T.get("daily") or {}
-    live = d.get("date") == datetime.now(IST).strftime("%Y-%m-%d")
+    last = None
+    if df is not None and len(df) >= 2:
+        c, ph, pl = float(df.c.iloc[-1]), float(df.h.iloc[-2]), float(df.l.iloc[-2])
+        ld = df.index[-1].strftime("%Y-%m-%d")
+        if c > ph:
+            last = ("up", ld, f"closed above yesterday's high ({f(ph)})", f"kal ka high ({f(ph)}) toot ke upar close")
+        elif c < pl:
+            last = ("down", ld, f"closed below yesterday's low ({f(pl)})", f"kal ka low ({f(pl)}) toot ke neeche close")
+        else:
+            last = ("range", ld, f"closed inside yesterday's range ({f(pl)} – {f(ph)})", f"kal ki range ({f(pl)} – {f(ph)}) ke andar close")
+    word = {"up": "UP day", "down": "DOWN day", "range": "Range day"}
+    if last and last[1] == today and hm >= "15:30":
+        return {"state": last[0], "head": f"Today: {word[last[0]]}", "why": f"{nm} {last[2]}. Tomorrow's direction after 10:15.",
+                "head_hi": f"Aaj: {word[last[0]]}", "why_hi": f"{nm} {last[3]}. Kal ka direction 10:15 ke baad."}
     k, sd = d.get("kind"), d.get("side")
-    if not live or k in (None, "pending"):
-        return {"state": "wait", "head": "Direction: after 10:15", "why": "Watch the first hour (09:15–10:15) first.",
-                "head_hi": "Direction: 10:15 ke baad", "why_hi": "Pehla ghanta (9:15–10:15) dekhne ke baad pata chalega."}
+    if d.get("date") != today or k in (None, "pending"):
+        te = f" Last session: {word[last[0]]} — {last[2]}." if last else ""
+        th = f" Last session: {word[last[0]]} — {last[3]}." if last else ""
+        return {"state": "wait", "head": "Direction: after 10:15", "why": "Watch the first hour (09:15–10:15) first." + te,
+                "head_hi": "Direction: 10:15 ke baad", "why_hi": "Pehla ghanta (9:15–10:15) dekhne ke baad pata chalega." + th}
     if k == "held" and sd == "PDH":
         return {"state": "up", "head": "Clear direction: UP", "why": "Yesterday's high broke and is holding.",
                 "head_hi": "Clear direction: UP", "why_hi": "Kal ka high toot ke tika hai."}
@@ -127,13 +145,13 @@ def clarity(T):
         return {"state": "down", "head": "Clear direction: DOWN", "why": "Yesterday's low broke and is holding.",
                 "head_hi": "Clear direction: DOWN", "why_hi": "Kal ka low toot ke tika hai."}
     if k == "rejection":
-        return {"state": "range", "head": "No clear direction", "why": "Fake move — a range day.",
-                "head_hi": "Clear direction nahi", "why_hi": "Fake move — range day."}
+        return {"state": "range", "head": "No clear direction", "why": "Fake move — a range day so far.",
+                "head_hi": "Clear direction nahi", "why_hi": "Fake move — abhi tak range day."}
     if k == "both":
         return {"state": "range", "head": "No clear direction", "why": "Both sides broke — volatile.",
                 "head_hi": "Clear direction nahi", "why_hi": "Dono side toote — volatile din."}
-    return {"state": "range", "head": "No clear direction yet", "why": "Price is inside yesterday's range.",
-            "head_hi": "Clear direction nahi", "why_hi": "Price kal ki range ke andar hai."}
+    return {"state": "range", "head": "No clear direction yet", "why": "The first hour stayed inside yesterday's range.",
+            "head_hi": "Clear direction nahi (abhi tak)", "why_hi": "Pehla ghanta kal ki range ke andar raha."}
 
 
 def build(key, df, sm, T, H, TS):
@@ -252,8 +270,9 @@ def build(key, df, sm, T, H, TS):
                 hi += " (Proven nahi.)"
             why.append(en)
             why_hi.append(hi)
-    a = (F.get("above") or [None])[0]
-    b = (F.get("below") or [None])[0]
+    _px = float(df.c.iloc[-1])
+    a = next((x for x in (F.get("above") or []) if x["price"] > _px * 1.0005), None)
+    b = next((x for x in (F.get("below") or []) if x["price"] < _px * 0.9995), None)
     yh, yl = (F.get("range1y") or {}).get("high"), (F.get("range1y") or {}).get("low")
     watch, watch_hi = [], []
     if side == "up":
@@ -275,7 +294,7 @@ def build(key, df, sm, T, H, TS):
     else:
         watch = [f"Daily close above {f(R['high'])} (range high) = rally starts", f"Daily close below {f(R['low'])} (range low) = drop starts", "Until then: no edge in the middle of the range"]
         watch_hi = [f"Range high {f(R['high'])} ke upar daily close = rally start", f"Range low {f(R['low'])} ke neeche daily close = drop start", "Tab tak: range ke beech koi edge nahi"]
-    return {"clarity": clarity(T), "verdict": v, "verdict_hi": vh, "tone": tone, "summary": sm_en, "summary_hi": sm_hi, "why": why, "why_hi": why_hi,
+    return {"clarity": clarity(T, df, key), "verdict": v, "verdict_hi": vh, "tone": tone, "summary": sm_en, "summary_hi": sm_hi, "why": why, "why_hi": why_hi,
             "watch": watch, "watch_hi": watch_hi, "range": R, "flow": fl, "smt": s, "quarters": {"prev": q_prev, "cur": q_cur}}
 
 

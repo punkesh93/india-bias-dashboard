@@ -90,8 +90,11 @@ def main():
         return
     c, chg = px(prices, "SENSEX")
     L = [f"🌙 <b>Sensex</b> {inr(c)} ({chg:+.2f}%)" if c else "🌙 <b>Sensex</b>"]
+    cl = st.get("clarity") or {}
+    if cl.get("head_hi") and cl.get("state") != "wait":
+        L.append(f"🧭 <b>{cl['head_hi']}</b> — {cl.get('why_hi', '')}")
     if st.get("verdict_hi"):
-        L.append(f"<b>{st['verdict_hi']}</b>")
+        L.append(f"Bada trend: {st['verdict_hi']}")
     L.append("")
     nx = Dj.get("next") or {}
     if nx.get("high70"):
