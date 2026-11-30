@@ -2,11 +2,20 @@ name: Trap watch (morning)
 
 on:
   schedule:
-    - cron: "15 5 * * 1-5"   # 10:45 IST, Mon-Fri
+    - cron: "15 5 * * 1-5"   # 10:45 IST backup (GitHub may be late; guards prevent repeats)
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Send even outside the window / if already sent"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+
+concurrency:
+  group: trap
+  cancel-in-progress: false
 
 jobs:
   trap:
@@ -27,7 +36,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+          FORCE: ${{ inputs.force && '1' || '' }}
         run: python scripts/trap_alert.py
         continue-on-error: true
       - name: Save data
