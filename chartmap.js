@@ -27,7 +27,7 @@
       autoSize: true,
       layout: { background: { type: "solid", color: L ? "#e3e3e3" : "transparent" }, textColor: L ? "#555" : "#8a96ad", fontSize: 11 },
       grid: { vertLines: { color: L ? "rgba(0,0,0,.04)" : "rgba(148,163,184,.06)" }, horzLines: { color: L ? "rgba(0,0,0,.04)" : "rgba(148,163,184,.06)" } },
-      rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 3 },
+      rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 3, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
       crosshair: { mode: 0 },
       handleScroll: full ? true : { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
       handleScale: full ? true : { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true } },
@@ -84,6 +84,8 @@
     mk.sort((a, b) => a.time - b.time);
     if (mk.length) cs.setMarkers(mk);
     chart.timeScale().fitContent();
+    requestAnimationFrame(() => chart.timeScale().fitContent());
+    setTimeout(() => chart.timeScale().fitContent(), 400);
 
     // toolbar: OHLC readout + reset + expand
     const tools = document.createElement("div");
