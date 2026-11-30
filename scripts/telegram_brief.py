@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from common import load
+from common import load, save
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -49,6 +49,7 @@ def send(text):
         body = e.read().decode(errors="ignore")
         res = json.loads(body) if body.startswith("{") else {"ok": False, "description": body}
     print("Telegram:", "sent" if res.get("ok") else res)
+    return bool(res.get("ok"))
 
 
 def phase_line(d, S):
@@ -82,6 +83,11 @@ def main():
     Dj = load("direction.json", {}) or {}
     prices = load("prices.json", {}) or {}
     K, st = I.get("SENSEX") or {}, N.get("SENSEX") or {}
+    dkey = (K.get("daily") or {}).get("date") or datetime.now(IST).strftime("%Y-%m-%d")
+    state = load("alert_state.json", {}) or {}
+    if not os.environ.get("FORCE") and state.get("evening") == dkey:
+        print(f"Evening brief for {dkey} already sent - nothing sent.")
+        return
     c, chg = px(prices, "SENSEX")
     L = [f"🌙 <b>Sensex</b> {inr(c)} ({chg:+.2f}%)" if c else "🌙 <b>Sensex</b>"]
     if st.get("verdict_hi"):
@@ -116,7 +122,9 @@ def main():
     if items and items[0].get("w", 0) >= 3:
         L += ["", f'📰 <a href="{items[0]["link"]}">{html.escape(items[0]["title"])}</a>']
     L += ["", f'<a href="{SITE}">Full map</a> · <i>education only, not advice</i>']
-    send("\n".join(L))
+    if send("\n".join(L)):
+        state["evening"] = dkey
+        save("alert_state.json", state)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from common import load
+from common import load, save
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -49,6 +49,7 @@ def send(text):
         body = e.read().decode(errors="ignore")
         res = json.loads(body) if body.startswith("{") else {"ok": False, "description": body}
     print("Telegram:", "sent" if res.get("ok") else res)
+    return bool(res.get("ok"))
 
 
 def phase_line(d, S):
@@ -83,6 +84,15 @@ def main():
     today = datetime.now(IST).strftime("%Y-%m-%d")
     force = bool(os.environ.get("FORCE"))
     d = (I.get("SENSEX") or {}).get("daily") or {}
+    state = load("alert_state.json", {}) or {}
+    hm = datetime.now(IST).strftime("%H:%M")
+    if not force:
+        if not ("10:15" <= hm <= "14:00"):
+            print(f"Outside the morning window (10:15-14:00 IST, now {hm}) - nothing sent.")
+            return
+        if state.get("morning") == today:
+            print("Morning alert already sent today - nothing sent.")
+            return
     if (d.get("date") != today or d.get("kind") in (None, "pending")) and not force:
         print("No completed first hour for today - nothing sent.")
         return
@@ -110,7 +120,9 @@ def main():
             arrow = "" if d2.get("kind") in ("inside", "both", "pending") else (" ↑" if d2.get("side") == "PDH" else " ↓")
             L.append(f"{NAMES[key]}: {short.get(d2.get('kind'), '—')}{arrow}")
     L += ["", f'<a href="{SITE}">Full map</a> · <i>education only, not advice</i>']
-    send("\n".join(L))
+    if send("\n".join(L)):
+        state["morning"] = today
+        save("alert_state.json", state)
 
 
 if __name__ == "__main__":
