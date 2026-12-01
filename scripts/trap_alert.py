@@ -61,7 +61,7 @@ def phase_line(d, S):
     if k == "both":
         return "↔️ Dono side sweep — volatile din."
     if k == "inside":
-        return f"Range day — first hour kal ki range ({inr(d.get('pdl'))} – {inr(d.get('pdh'))}) ke andar."
+        return f"Range day — first hour yesterday ki range ({inr(d.get('pdl'))} – {inr(d.get('pdh'))}) ke andar."
     return "First hour abhi complete nahi."
 
 

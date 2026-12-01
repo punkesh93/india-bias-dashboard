@@ -15,13 +15,13 @@ CONDS = [
      lambda r: r["green"] >= 0.8 * r["n"]),
     ("breadth_weak", "2 or fewer heavyweights green in the first hour", "Sirf 0-2 bade stocks green",
      lambda r: r["green"] <= 0.2 * r["n"]),
-    ("breakouts_up", "3+ heavyweights held above yesterday's high (none below low)", "3+ bade stocks kal ke high ke upar hold",
+    ("breakouts_up", "3+ heavyweights held above yesterday's high (none below low)", "3+ bade stocks yesterday ka high ke upar hold",
      lambda r: r["ups"] >= 3 and r["downs"] == 0),
-    ("breakouts_down", "3+ heavyweights held below yesterday's low (none above high)", "3+ bade stocks kal ke low ke neeche hold",
+    ("breakouts_down", "3+ heavyweights held below yesterday's low (none above high)", "3+ bade stocks yesterday ka low ke neeche hold",
      lambda r: r["downs"] >= 3 and r["ups"] == 0),
-    ("smt_high", "SMT: Sensex swept yesterday's high but 3 or fewer heavyweights did", "SMT: Sensex ne kal ka high sweep kiya, par bade stocks ne nahi (3 ya kam)",
+    ("smt_high", "SMT: Sensex swept yesterday's high but 3 or fewer heavyweights did", "SMT: Sensex ne yesterday ka high sweep kiya, par bade stocks ne nahi (3 ya kam)",
      lambda r: r["sx_sw_h"] and not r["sx_sw_l"] and r["h_conf"] <= 3),
-    ("smt_low", "SMT: Sensex swept yesterday's low but 3 or fewer heavyweights did", "SMT: Sensex ne kal ka low sweep kiya, par bade stocks ne nahi (3 ya kam)",
+    ("smt_low", "SMT: Sensex swept yesterday's low but 3 or fewer heavyweights did", "SMT: Sensex ne yesterday ka low sweep kiya, par bade stocks ne nahi (3 ya kam)",
      lambda r: r["sx_sw_l"] and not r["sx_sw_h"] and r["l_conf"] <= 3),
 ]
 LEAN_HI = {"Lean UP": "Lean UP ⬆️", "Lean DOWN": "Lean DOWN ⬇️", "No clear edge": "No clear edge ↔️"}

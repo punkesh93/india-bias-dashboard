@@ -84,7 +84,7 @@ def narrate(d):
           f"Previous-day high {f0(d['pdh'])}: {st[d['pdh_status']][0]}. Previous-day low {f0(d['pdl'])}: {st[d['pdl_status']][0]}."]
     hi = [f"{f0(d['open'])} pe khula, {f0(d['close'])} pe band hua — {'tezi' if up else 'mandi'} wala din.",
           f"Din ka high {f0(d['high'])} ({d['high_time']}, {ZONES_HI[d['high_zone']]}), low {f0(d['low'])} ({d['low_time']}, {ZONES_HI[d['low_zone']]}).",
-          f"Kal ka high {f0(d['pdh'])}: {st[d['pdh_status']][1]}. Kal ka low {f0(d['pdl'])}: {st[d['pdl_status']][1]}."]
+          f"Yesterday ka high {f0(d['pdh'])}: {st[d['pdh_status']][1]}. Yesterday ka low {f0(d['pdl'])}: {st[d['pdl_status']][1]}."]
     if d["judas"] == "bullish":
         en.append("Judas swing: the morning dip in the open kill zone was the manipulation leg; the real move was up.")
         hi.append("Judas swing: subah ki girawat nakli thi (stop-loss saaf karne ke liye), asli move upar ka tha.")

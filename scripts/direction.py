@@ -17,12 +17,12 @@ LABEL = {"trap_pdh": "Trap at yesterday's high (swept above, closed back inside)
          "held_down": "Breakdown below yesterday's low held",
          "inside_up": "Inside yesterday's range, first hour up",
          "inside_down": "Inside yesterday's range, first hour down"}
-LABEL_HI = {"trap_pdh": "Kal ke high pe trap 🪤 (upar sweep, wapas andar close)",
-            "trap_pdl": "Kal ke low pe trap 🪤 (neeche sweep, wapas andar close)",
-            "held_up": "Kal ke high ke upar breakout hold ⬆️",
-            "held_down": "Kal ke low ke neeche breakdown hold ⬇️",
-            "inside_up": "Kal ki range ke andar, pehla ghanta green",
-            "inside_down": "Kal ki range ke andar, pehla ghanta red"}
+LABEL_HI = {"trap_pdh": "Yesterday ka high pe trap 🪤 (upar sweep, wapas andar close)",
+            "trap_pdl": "Yesterday ka low pe trap 🪤 (neeche sweep, wapas andar close)",
+            "held_up": "Yesterday ka high ke upar breakout hold ⬆️",
+            "held_down": "Yesterday ka low ke neeche breakdown hold ⬇️",
+            "inside_up": "Yesterday ki range ke andar, pehla ghanta green",
+            "inside_down": "Yesterday ki range ke andar, pehla ghanta red"}
 BIAS_HI = {"Lean UP": "Lean UP ⬆️", "Lean DOWN": "Lean DOWN ⬇️", "No clear edge": "No clear edge ↔️"}
 
 
@@ -119,7 +119,7 @@ def amd(x, S, weekly=False):
     lvl = hi if up_side else lo
     rej, brk = (S.get("weekly_rej", "61%"), S.get("weekly_brk", "33%")) if weekly else (S.get("daily_rej", "71%"), S.get("daily_brk", "26%"))
     who, who_hi = ("the week's first day", "Week ke pehle din") if weekly else ("the first hour", "Pehle ghante")
-    rng_hi = "last week ki range" if weekly else "kal ki range"
+    rng_hi = "last week ki range" if weekly else "yesterday ki range"
     unit, unit_hi = ("week", "hafte") if weekly else ("day", "din")
     o = {"levels": {"above": hi, "below": lo}, "skip_m": False}
     if k in (None, "pending"):
@@ -164,11 +164,11 @@ def main():
            "table": tbl, "amd": phases}
     # ---- WATCH signals: frozen 2026-11-28 from the in-sample near-misses; judged only on live data from now on ----
     WATCH = {
-        "w_smt_high": ("DOWN", "SMT at yesterday's high (Sensex swept it, 3 or fewer heavyweights did)", "SMT: Sensex ne kal ka high sweep kiya, bade stocks ne nahi", 66, 29),
-        "w_heavy_down": ("DOWN", "3+ heavyweights held below yesterday's low", "3+ bade stocks kal ke low ke neeche hold", 59, 116),
-        "w_trap_high": ("DOWN", "Sensex trap at yesterday's high", "Sensex: kal ke high pe trap", 58, 97),
-        "w_break_down": ("DOWN", "Sensex breakdown below yesterday's low held", "Sensex: kal ke low ke neeche breakdown hold", 57, 159),
-        "w_heavy_up": ("UP", "3+ heavyweights held above yesterday's high", "3+ bade stocks kal ke high ke upar hold", 57, 135),
+        "w_smt_high": ("DOWN", "SMT at yesterday's high (Sensex swept it, 3 or fewer heavyweights did)", "SMT: Sensex ne yesterday ka high sweep kiya, bade stocks ne nahi", 66, 29),
+        "w_heavy_down": ("DOWN", "3+ heavyweights held below yesterday's low", "3+ bade stocks yesterday ka low ke neeche hold", 59, 116),
+        "w_trap_high": ("DOWN", "Sensex trap at yesterday's high", "Sensex: yesterday ka high pe trap", 58, 97),
+        "w_break_down": ("DOWN", "Sensex breakdown below yesterday's low held", "Sensex: yesterday ka low ke neeche breakdown hold", 57, 159),
+        "w_heavy_up": ("UP", "3+ heavyweights held above yesterday's high", "3+ bade stocks yesterday ka high ke upar hold", 57, 135),
     }
     t = out["today"]
     ht = (load("heavy.json", {}) or {}).get("today") or {}

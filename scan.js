@@ -7,7 +7,7 @@
   async function get(p) { try { const r = await fetch(`${p}?v=${Date.now()}`); return r.ok ? await r.json() : null; } catch (e) { return null; } }
   const LAB = { rejection: ["Trap 🪤", "rej"], held: ["Breakout held 🚀", "held"] };
   const SIDE = { PDH: "prev-day high", PDL: "prev-day low", PWH: "last week's high", PWL: "last week's low" };
-  const SIDE_HI = { PDH: "kal ka high", PDL: "kal ka low", PWH: "last week ka high", PWL: "last week ka low" };
+  const SIDE_HI = { PDH: "yesterday ka high", PDL: "yesterday ka low", PWH: "last week ka high", PWL: "last week ka low" };
   const ago = (iso) => { if (!iso) return ""; const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
   const pick = (rows, f) => rows.filter((r) => r[f] && (r[f].kind === "rejection" || r[f].kind === "held"))
     .sort((a, b) => (a[f].kind === b[f].kind ? Math.abs(b[f].move || 0) - Math.abs(a[f].move || 0) : a[f].kind === "rejection" ? -1 : 1));
@@ -33,7 +33,7 @@
   function heavySimple() {
     const H = X.heavy, t = H.today;
     return `<div class="s-card"><div class="s-h">Sensex heavyweights 🏋️ (pehla ghanta)</div>
-      <p class="body"><b>${t.green}/${t.n}</b> bade stocks green · kal ke high ke upar hold: <b>${t.up}</b> · kal ke low ke neeche hold: <b>${t.down}</b></p>
+      <p class="body"><b>${t.green}/${t.n}</b> bade stocks green · yesterday ka high ke upar hold: <b>${t.up}</b> · yesterday ka low ke neeche hold: <b>${t.down}</b></p>
       <p class="body"><b>${esc(H.lean_hi || "No clear edge ↔️")}</b> — ${esc(H.lean_why_hi || "")}</p>
       <p class="hint">Sensex inhi stocks se chalta hai. Lean sirf tab dikhta hai jab 2 saal ke data mein clear edge mila ho.</p></div>`;
   }
@@ -80,7 +80,7 @@
         const D = pick(S.rows, "daily").slice(0, 6), v = S.validation && S.validation.daily;
         h += `<div class="s-card"><div class="s-h">Stocks scanner 🔎 (aaj ka first hour)</div>${D.length
           ? `<ul class="ticks">${D.map((r) => `<li><b>${esc(r.sym)}</b> — ${SIDE_HI[r.daily.side] || ""} ${num(r.daily.level, 1)} ${r.daily.kind === "rejection" ? "sweep + rejection 🪤" : "break + hold 🚀"}</li>`).join("")}</ul>`
-          : `<p class="body">Aaj kisi large-cap stock ne pehle ghante mein kal ka high/low sweep nahi kiya.</p>`}
+          : `<p class="body">Aaj kisi large-cap stock ne pehle ghante mein yesterday ka high/low sweep nahi kiya.</p>`}
           <p class="hint">${v && v.verdict === "Holds" ? `Stocks pe tested: trap ke baad ${v.rej} din range ke andar close (hold par ${v.brk}).` : "Stocks pe yeh stat abhi validate nahi hua — sirf situation dekho."}</p></div>`;
       }
       const N = X.news;

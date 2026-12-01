@@ -184,10 +184,10 @@ def t_hourly(h):
          "summary": f"The first hour held the day's high or low in {pc(ext, nd)} of sessions (random about {p_ext * 100:.0f}%).",
          "hi": f"{HI_V[v2]} — {pc(ext, nd)} din high ya low pehle ghante mein bana (random ~{p_ext * 100:.0f}%).",
          "cols": [], "rows": [], "sample": f"{nd} sessions (2 years, hourly)"},
-        {"id": "open_sweep", "title": "Opening sweep of PDH/PDL then reversal", "title_hi": "Subah kal ka high/low tod ke wapsi",
+        {"id": "open_sweep", "title": "Opening sweep of PDH/PDL then reversal", "title_hi": "Subah yesterday ka high/low tod ke wapsi",
          "claim": "When the first hour takes the previous day's high or low, price usually closes back inside.", "verdict": v3,
          "summary": f"The first hour swept PDH or PDL on {sw} days; the day closed back inside in {pc(rev, sw)} (random 50%).",
-         "hi": f"{HI_V[v3]} — {sw} din subah kal ka high/low toda, {pc(rev, sw)} din wapas andar band hua.",
+         "hi": f"{HI_V[v3]} — {sw} din subah yesterday ka high/low toda, {pc(rev, sw)} din wapas andar band hua.",
          "cols": [], "rows": [], "sample": f"{sw} sweep days (2 years, hourly)"},
     ]
 

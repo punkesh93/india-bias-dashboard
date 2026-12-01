@@ -127,7 +127,7 @@
         ];
         if (O && O.kind === "rejection") L.push(`Opening sweep: pehle ghante ne kal ka ${O.side === "PDH" ? "high" : "low"} (${num(O.level)}) sweep karke wapas andar close kiya (rejection). 2 saal ke data mein aise din ${sr ? sr[0] : "~71%"} baar din range ke andar close hua.`);
         if (O && O.kind === "held") L.push(`Opening break: pehle ghante ne kal ka ${O.side === "PDH" ? "high" : "low"} (${num(O.level)}) break karke beyond hold kiya. 2 saal ke data mein aise din sirf ${sr ? sr[1] : "~26%"} baar wapas andar close hua — continuation zyada common.`);
-        if (O && O.kind === "inside") L.push("Pehla ghanta kal ki range ke andar raha — opening sweep nahi hua.");
+        if (O && O.kind === "inside") L.push("Pehla ghanta yesterday ki range ke andar raha — opening sweep nahi hua.");
         html += `<div class="s-card"><div class="s-h">Today's session (15-min)</div><ul class="ticks">${L.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
           <p class="hint">Kal ke key levels: upar ${num(I.next.pdh)} (aaj ka high), neeche ${num(I.next.pdl)} (aaj ka low) — yahan liquidity (stop-losses) hai.</p></div>`;
       }

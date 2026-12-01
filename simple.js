@@ -95,7 +95,7 @@
     const today = d.kind === "rejection" ? ["Fake move " + sd, `Kal ka ${sw} sweep, wapas andar`]
       : d.kind === "held" ? ["Real move " + sd, `Kal ka ${sw} toot ke hold`]
       : d.kind === "both" ? ["Volatile", "Dono side sweep"]
-      : d.kind === "pending" ? ["Wait", "First hour 9:15–10:15"] : ["Range day", "Kal ki range ke andar"];
+      : d.kind === "pending" ? ["Wait", "First hour 9:15–10:15"] : ["Range day", "Yesterday ki range ke andar"];
     const gs = (s.gaps || {})[key];
     const gap = d.gap_adr >= 0.2 ? `Gap ${d.gap > 0 ? "up" : "down"} ${num(Math.abs(d.gap))} · ${d.gap_filled ? "filled ✓" : gs ? gs.fill + "% din fill" : "open"}` : "";
     const dt = D.dir && D.dir.today, nx = D.dir && D.dir.next;
@@ -155,11 +155,11 @@
     if (!d) return "Intraday data abhi available nahi.";
     const side = d.side === "PDH" ? "high" : "low";
     const out = d.complete && d.side ? (d.back_inside ? " Result: din range ke andar close ✓" : " Result: din bahar close ✗") : "";
-    if (d.kind === "pending") return `First hour (9:15–10:15) abhi chal raha hai. Kal ka high ${num(d.pdh)} · low ${num(d.pdl)}.`;
+    if (d.kind === "pending") return `First hour (9:15–10:15) abhi chal raha hai. Yesterday ka high ${num(d.pdh)} · low ${num(d.pdl)}.`;
     if (d.kind === "rejection") return `<b>Fake move 🪤</b> — first hour ne kal ka ${side} (${num(d.level)}) toda aur wapas aa gaya. Matlab: ${side === "high" ? "upar" : "neeche"} ka move fail hua, market range mein rehna prefer karta hai.${out}`;
     if (d.kind === "held") return `<b>Real move 🚀</b> — kal ka ${side} (${num(d.level)}) toota aur price wahin hold hua. Matlab: ${side === "high" ? "upar strength" : "neeche weakness"} hai, opposite trade mat socho.${out}`;
     if (d.kind === "both") return "First hour ne dono side tode — volatile din.";
-    return `First hour kal ki range (${num(d.pdl)} – ${num(d.pdh)}) ke andar raha — abhi koi bada move start nahi hua.`;
+    return `First hour yesterday ki range (${num(d.pdl)} – ${num(d.pdh)}) ke andar raha — abhi koi bada move start nahi hua.`;
   }
   function weekDone(ws) {
     if (!ws) return false;
@@ -288,7 +288,7 @@
         stepsH: "Kaise use karein — 4 steps",
         steps: [`<b>Liquidity levels</b> dekho — kal, is week aur last week ke high/low pe stop-losses rest karte hain.`,
                 `<b>9:15–10:15</b> pe dhyan do — ${s.first_hour} din, din ka high ya low pehle ghante mein ban jaata hai.`,
-                `<b>Daily trap</b>: pehla ghanta kal ka high/low sweep karke wapas andar close kare → ${s.daily_rej} din range ke andar close (hold hone par sirf ${s.daily_brk}).`,
+                `<b>Daily trap</b>: pehla ghanta yesterday ka high/low sweep karke wapas andar close kare → ${s.daily_rej} din range ke andar close (hold hone par sirf ${s.daily_brk}).`,
                 `<b>Weekly trap</b>: week ka pehla din last week ka high/low sweep karke wapas close kare → ${s.weekly_rej} hafte range ke andar close (hold par ${s.weekly_brk}).`],
         G: [["Liquidity", "Purane highs ke upar aur lows ke neeche traders ke stop-losses hote hain. Big players ko bade orders ke liye yahi liquidity chahiye."],
             ["Sweep / Stop hunt", "Price kisi purane high/low ke thoda beyond jaakar stop-losses trigger karta hai."],

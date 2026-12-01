@@ -34,7 +34,7 @@ def px(prices, key):
     return rows[-1]["c"], (rows[-1]["c"] / rows[-2]["c"] - 1) * 100
 
 
-def send(text):
+def _send_raw(text):
     if os.environ.get("DRY_RUN"):
         print(text)
         return
@@ -61,7 +61,7 @@ def phase_line(d, S):
     if k == "both":
         return "↔️ Dono side sweep — volatile din."
     if k == "inside":
-        return f"Range day — first hour kal ki range ({inr(d.get('pdl'))} – {inr(d.get('pdh'))}) ke andar."
+        return f"Range day — first hour yesterday ki range ({inr(d.get('pdl'))} – {inr(d.get('pdh'))}) ke andar."
     return "First hour abhi complete nahi."
 
 
@@ -102,7 +102,7 @@ def main():
     L.append("")
     nx = Dj.get("next") or {}
     if nx.get("high70"):
-        L.append(f"Kal ka range (70%): {inr(nx['low70'])} – {inr(nx['high70'])}")
+        L.append(f"Tomorrow ka range (70%): {inr(nx['low70'])} – {inr(nx['high70'])}")
     F = K.get("focus") or {}
     a, b = (F.get("above") or [None])[0], (F.get("below") or [None])[0]
     lv = [x for x in (f"↑ {inr(a['price'])}" if a else "", f"↓ {inr(b['price'])}" if b else "") if x]
@@ -132,6 +132,49 @@ def main():
     if send("\n".join(L)):
         state["evening"] = dkey
         save("alert_state.json", state)
+
+
+
+# ---- wording helpers (Yesterday / Tomorrow + today's result per index) ----
+def _day_word(sym):
+    try:
+        import yfinance as yf
+        d = yf.download(sym, period="10d", interval="1d", progress=False, auto_adjust=False)
+        if hasattr(d.columns, "levels"):
+            d.columns = d.columns.get_level_values(0)
+        d = d.dropna()
+        if len(d) < 2:
+            return ""
+        c = float(d["Close"].iloc[-1]); ph = float(d["High"].iloc[-2]); pl = float(d["Low"].iloc[-2])
+        return "UP day" if c > ph else ("DOWN day" if c < pl else "Range day")
+    except Exception as e:
+        print("day word failed for", sym, e)
+        return ""
+
+def _relabel(text):
+    import re as _re
+    fixes = [
+        (r"\b[Kk]al ki range\b", "yesterday ki range"),
+        (r"\bKal ka range\b", "Tomorrow ka range"),
+        (r"\bkal ka range\b", "tomorrow ka range"),
+        (r"\bKal ka direction\b", "Tomorrow ka direction"),
+        (r"\bkal ka direction\b", "tomorrow ka direction"),
+    ]
+    for p, r in fixes:
+        text = _re.sub(p, r, text)
+    syms = {"Nifty 50": "^NSEI", "Bank Nifty": "^NSEBANK"}
+    out = []
+    for line in text.split("\n"):
+        m = _re.match(r"^(Nifty 50|Bank Nifty)( [\d,\.]+ \([^)]*\)) · (?!Aaj:)(.+)$", line)
+        if m:
+            w = _day_word(syms[m.group(1)])
+            if w:
+                line = f"{m.group(1)}{m.group(2)} · Aaj: {w} · Trend: {m.group(3)}"
+        out.append(line)
+    return "\n".join(out)
+
+def send(text, *args, **kwargs):
+    return _send_raw(_relabel(text), *args, **kwargs)
 
 
 if __name__ == "__main__":
