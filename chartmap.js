@@ -53,6 +53,23 @@
       if (w === firstWeek && !firstIsMonday) return;
       seg(b.time, tN, b.open, "#3d3db8", "Weekly open", 0, 1);
     });
+    // nearest unfilled 15-min FVG above / below (ICT idea, not proven) + today's unfilled opening gap (tested: draws price)
+    const fv = [];
+    for (let i = 2; i < bars.length; i++) {
+      const a = bars[i - 2], c = bars[i];
+      if (c.low > a.high && (c.low - a.high) / c.close > 0.0005) fv.push({ t: a.time, lo: a.high, hi: c.low, i });
+      if (c.high < a.low && (a.low - c.high) / c.close > 0.0005) fv.push({ t: a.time, lo: c.high, hi: a.low, i });
+    }
+    const openG = fv.filter((g) => { const l = bars.slice(g.i + 1); return !l.length || !(Math.min(...l.map((b) => b.low)) <= g.lo && Math.max(...l.map((b) => b.high)) >= g.hi); });
+    const up = openG.filter((g) => g.lo > close).sort((x, y) => x.lo - y.lo)[0];
+    const dn = openG.filter((g) => g.hi < close).sort((x, y) => y.hi - x.hi)[0];
+    [up, dn].forEach((g) => { if (g) { seg(g.t, tN, g.hi, "#d4a24c", "FVG", 1, 1); seg(g.t, tN, g.lo, "#d4a24c", "", 1, 1); } });
+    const lastDay = day(tN), tb = bars.filter((b) => day(b.time) === lastDay), pb = bars.filter((b) => day(b.time) < lastDay);
+    if (tb.length && pb.length) {
+      const pc = pb[pb.length - 1].close, o = tb[0].open;
+      const filled = tb.some((b) => b.low <= pc && b.high >= pc);
+      if (Math.abs(o - pc) / pc > 0.0015 && !filled) seg(tb[0].time, tN, pc, "#0d9488", "Gap fill", 2, 1);
+    }
     const F = T.focus || {};
     const yh = (F.range1y || {}).high, yl = (F.range1y || {}).low;
     if (yh && Math.abs(yh / close - 1) < 0.035) seg(bars[0].time, tN, yh, "#c62828", "1Y high", 0, 1);

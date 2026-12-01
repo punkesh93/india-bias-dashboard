@@ -159,3 +159,8 @@ html.light .trap-k.down, html.light .trap-k.dn { background: #f9dcdc !important;
 /* Pre-open line */
 .zen-pre { margin: 16px auto 0; max-width: 560px; font-size: 14px; color: var(--soft); }
 .zen-pre small { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+
+/* Declutter */
+.sec-head > p { display: none; }
+.psub a.on { background: #3d3db8; color: #fff; border-color: #3d3db8; }

@@ -168,3 +168,12 @@ New results:
 
 Proven list now: first-hour extreme (78%), daily trap (71% / stocks 70%), weekly trap (61–64%), daily gap fill (NDOG),
 calibrated reach odds. Everything directional remains unproven.
+
+
+## Note — external ICT PD-array research (1 Dec 2026)
+- Report claimed NWOG 50% touch 84.9% (z +15.3) and NDOG 50% touch 68.1% (z +12.45) vs a 50% baseline.
+  Our v13 equal-distance control: NWOG 82% vs 85% (no edge); NDOG CE 70% vs 63-67% (Nifty z 5.3, Sensex z 1.9).
+  -> NWOG not adopted; NDOG kept (modest). 09:15 opening FVG as blind entry fails (agrees with ours).
+- Adopted for display only: nearest unfilled 15-min FVG above/below (amber, ICT idea) and unfilled opening gap line (teal).
+- Pro now uses tabs (one section at a time); Story shows top 3 reasons, rest folded.
+- Telegram: morning sends 10:20-14:00 only; evening only after 15:35 (late GitHub runs stay silent).

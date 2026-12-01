@@ -87,8 +87,8 @@ def main():
     state = load("alert_state.json", {}) or {}
     hm = datetime.now(IST).strftime("%H:%M")
     if not force:
-        if not ("10:15" <= hm <= "14:00"):
-            print(f"Outside the morning window (10:15-14:00 IST, now {hm}) - nothing sent.")
+        if not ("10:20" <= hm <= "14:00"):
+            print(f"Outside the morning window (10:20-14:00 IST, now {hm}) - nothing sent.")
             return
         if state.get("morning") == today:
             print("Morning alert already sent today - nothing sent.")

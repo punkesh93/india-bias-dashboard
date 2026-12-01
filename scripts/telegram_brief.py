@@ -85,6 +85,10 @@ def main():
     K, st = I.get("SENSEX") or {}, N.get("SENSEX") or {}
     dkey = (K.get("daily") or {}).get("date") or datetime.now(IST).strftime("%Y-%m-%d")
     state = load("alert_state.json", {}) or {}
+    hm_now = datetime.now(IST).strftime("%H:%M")
+    if not os.environ.get("FORCE") and "09:00" <= hm_now < "15:35":
+        print(f"Market hours ({hm_now} IST) - evening brief waits until after 15:35.")
+        return
     if not os.environ.get("FORCE") and state.get("evening") == dkey:
         print(f"Evening brief for {dkey} already sent - nothing sent.")
         return

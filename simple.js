@@ -127,7 +127,7 @@
     return `<div class="s-card hero2 ${cls}"><div class="s-h">${esc(NAME[key])} · Market story (daily)</div>
       <div class="big-verdict ${cls}" style="font-size:22px">${esc(I.verdict_hi)}</div>
       <p class="lead">${esc(I.summary_hi)}</p>
-      <div class="s-h" style="margin-top:12px">Why?</div><ul class="ticks">${I.why_hi.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="s-h" style="margin-top:12px">Why?</div><ul class="ticks">${I.why_hi.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${I.why_hi.length > 3 ? `<details class="ctx-wrap"><summary>Aur ${I.why_hi.length - 3} reasons</summary><ul class="ticks">${I.why_hi.slice(3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
       <div class="s-h" style="margin-top:12px">Watch next</div><ul class="ticks">${I.watch_hi.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <p class="hint">ICT framework ka daily reading — prediction nahi. Aaj ka intraday phase neeche hai.</p></div>`;
   }

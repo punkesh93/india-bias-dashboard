@@ -18,7 +18,7 @@
       <div class="card" style="margin-bottom:12px"><div id="proChart" class="map-chart"></div></div>
       <div class="card"><div class="big-verdict ${cls}" style="font-size:18px">Bigger trend: ${esc(I.verdict)}</div><p class="body">${esc(I.summary)}</p>
         <div class="ix-grid" style="margin-top:8px">
-          <div><h3>Why</h3><ul class="plain">${I.why.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+          <div><h3>Why</h3><ul class="plain">${I.why.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${I.why.length > 3 ? `<details class="ctx-wrap"><summary>${I.why.length - 3} more reasons</summary><ul class="plain">${I.why.slice(3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}</div>
           <div><h3>Watch next</h3><ul class="plain">${I.watch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
         </div>
         <details class="ctx-wrap"><summary>How these ICT ideas tested on Indian data</summary><ul class="plain">${tl(t.quarters)}${tl(t.smt_high)}${tl(t.smt_low)}</ul></details>
