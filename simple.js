@@ -92,8 +92,8 @@
     const hint = { warn: up ? "Naya buy chase mat karo." : "Naya sell chase mat karo.", up: "Dips pe dekho, chase nahi.",
                    down: "Rallies pe dekho, chase nahi.", flat: "Range ke edges dekho, beech mein nahi." }[I.tone] || "";
     const sd = d.side === "PDH" ? "↑" : "↓", sw = d.side === "PDH" ? "high" : "low";
-    const today = d.kind === "rejection" ? ["Fake move " + sd, `Kal ka ${sw} sweep, wapas andar`]
-      : d.kind === "held" ? ["Real move " + sd, `Kal ka ${sw} toot ke hold`]
+    const today = d.kind === "rejection" ? ["Fake move " + sd, `Yesterday ka ${sw} sweep, wapas andar`]
+      : d.kind === "held" ? ["Real move " + sd, `Yesterday ka ${sw} toot ke hold`]
       : d.kind === "both" ? ["Volatile", "Dono side sweep"]
       : d.kind === "pending" ? ["Wait", "First hour 9:15–10:15"] : ["Range day", "Yesterday ki range ke andar"];
     const gs = (s.gaps || {})[key];
@@ -156,8 +156,8 @@
     const side = d.side === "PDH" ? "high" : "low";
     const out = d.complete && d.side ? (d.back_inside ? " Result: din range ke andar close ✓" : " Result: din bahar close ✗") : "";
     if (d.kind === "pending") return `First hour (9:15–10:15) abhi chal raha hai. Yesterday ka high ${num(d.pdh)} · low ${num(d.pdl)}.`;
-    if (d.kind === "rejection") return `<b>Fake move 🪤</b> — first hour ne kal ka ${side} (${num(d.level)}) toda aur wapas aa gaya. Matlab: ${side === "high" ? "upar" : "neeche"} ka move fail hua, market range mein rehna prefer karta hai.${out}`;
-    if (d.kind === "held") return `<b>Real move 🚀</b> — kal ka ${side} (${num(d.level)}) toota aur price wahin hold hua. Matlab: ${side === "high" ? "upar strength" : "neeche weakness"} hai, opposite trade mat socho.${out}`;
+    if (d.kind === "rejection") return `<b>Fake move 🪤</b> — first hour ne yesterday ka ${side} (${num(d.level)}) toda aur wapas aa gaya. Matlab: ${side === "high" ? "upar" : "neeche"} ka move fail hua, market range mein rehna prefer karta hai.${out}`;
+    if (d.kind === "held") return `<b>Real move 🚀</b> — yesterday ka ${side} (${num(d.level)}) toota aur price wahin hold hua. Matlab: ${side === "high" ? "upar strength" : "neeche weakness"} hai, opposite trade mat socho.${out}`;
     if (d.kind === "both") return "First hour ne dono side tode — volatile din.";
     return `First hour yesterday ki range (${num(d.pdl)} – ${num(d.pdh)}) ke andar raha — abhi koi bada move start nahi hua.`;
   }
@@ -195,7 +195,7 @@
     if (!F) return "";
     const row = (x) => `<div class="lvl-row"><span class="nm">${esc(x.name)}${x.also ? ` <small>= ${esc(x.also.join(", "))}</small>` : ""}</span>
       <span><b>${num(x.price)}</b><small>${pct(x.dist)}</small></span></div>
-      <div class="lvl-p"><span>Kal touch ~<b>${x.p1}%</b></span><span>5 din ~<b>${x.p5}%</b></span><span>20 din ~<b>${x.p20}%</b></span></div>`;
+      <div class="lvl-p"><span>Tomorrow touch ~<b>${x.p1}%</b></span><span>5 din ~<b>${x.p5}%</b></span><span>20 din ~<b>${x.p20}%</b></span></div>`;
     const cur = `<div class="lvl-row cur"><span class="nm">Abhi (close)</span><b>${num(F.close, 2)}</b></div>`;
     return `<div class="s-card"><div class="s-h">Focus levels 🎯 (sirf yeh dekho)</div>${F.above.slice().reverse().map(row).join("")}${cur}${F.below.map(row).join("")}
       <p class="hint">Upar aur neeche ke sabse paas wale untouched liquidity levels — jo level already toot chuka, woh hata diya. Touch chance sirf volatility se (typical daily range ${F.adr_pct}%, data since 2008) — direction ka prediction nahi. Jo level touch ho, wahan dekho: sweep + rejection = trap 🪤, beyond hold = continuation zyada common.</p></div>`;
@@ -245,7 +245,7 @@
     const exp = { SENSEX: [4, "Sensex weekly expiry (BSE)"], NIFTY: [2, "Nifty weekly expiry (NSE)"] }[key];
     if (exp) {
       if (wd === exp[0]) out.push(`Aaj ${exp[1]} hai — option premium (time value) tezi se decay hota hai.`);
-      else if ((wd + 1) % 7 === exp[0]) out.push(`Kal ${exp[1]} hai. (Holiday ho toh expiry ek din pehle.)`);
+      else if ((wd + 1) % 7 === exp[0]) out.push(`Tomorrow ${exp[1]} hai. (Holiday ho toh expiry ek din pehle.)`);
     }
     const vr = D.prices && D.prices.series && D.prices.series.INDIAVIX && D.prices.series.INDIAVIX.rows;
     if (vr && vr.length) out.push(`India VIX ${num(vr[vr.length - 1].c, 1)} — market ka fear meter.`);
@@ -286,7 +286,7 @@
         kicker: "Learn", title: "Market map — simple language mein",
         lead: "Yeh app 90+ tests ke baad sirf wahi dikhata hai jo Indian data mein proven hai. Koi buy/sell ya direction prediction nahi — sirf liquidity, traps aur range.",
         stepsH: "Kaise use karein — 4 steps",
-        steps: [`<b>Liquidity levels</b> dekho — kal, is week aur last week ke high/low pe stop-losses rest karte hain.`,
+        steps: [`<b>Liquidity levels</b> dekho — yesterday, is week aur last week ke high/low pe stop-losses rest karte hain.`,
                 `<b>9:15–10:15</b> pe dhyan do — ${s.first_hour} din, din ka high ya low pehle ghante mein ban jaata hai.`,
                 `<b>Daily trap</b>: pehla ghanta yesterday ka high/low sweep karke wapas andar close kare → ${s.daily_rej} din range ke andar close (hold hone par sirf ${s.daily_brk}).`,
                 `<b>Weekly trap</b>: week ka pehla din last week ka high/low sweep karke wapas close kare → ${s.weekly_rej} hafte range ke andar close (hold par ${s.weekly_brk}).`],

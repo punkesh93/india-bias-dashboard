@@ -55,9 +55,9 @@ def _send_raw(text):
 def phase_line(d, S):
     k, up = d.get("kind"), d.get("side") == "PDH"
     if k == "rejection":
-        return f"🪤 Fake move {'↑' if up else '↓'} — kal ka {'high' if up else 'low'} {inr(d.get('level'))} sweep, wapas andar. History: {S.get('daily_rej', '71%')} din range ke andar close."
+        return f"🪤 Fake move {'↑' if up else '↓'} — yesterday ka {'high' if up else 'low'} {inr(d.get('level'))} sweep, wapas andar. History: {S.get('daily_rej', '71%')} din range ke andar close."
     if k == "held":
-        return f"🚀 Real move {'↑' if up else '↓'} — kal ka {'high' if up else 'low'} {inr(d.get('level'))} toot ke hold."
+        return f"🚀 Real move {'↑' if up else '↓'} — yesterday ka {'high' if up else 'low'} {inr(d.get('level'))} toot ke hold."
     if k == "both":
         return "↔️ Dono side sweep — volatile din."
     if k == "inside":
