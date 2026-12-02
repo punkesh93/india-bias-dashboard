@@ -273,6 +273,7 @@
   // ---------------- MACRO ----------------
   function netFut(o) {
     if (!o) return null;
+    if (o.fil != null && o.fis != null) return (+o.fil) - (+o.fis);   // NSE codes: futures index long / short
     var ks = Object.keys(o);
     var lk = ks.filter(function (k) { return /fut/i.test(k) && /idx|index/i.test(k) && /long/i.test(k); })[0];
     var sk = ks.filter(function (k) { return /fut/i.test(k) && /idx|index/i.test(k) && /short/i.test(k); })[0];
@@ -410,6 +411,7 @@
         list(Object.keys(grp).map(function (k) { return k + ": " + grp[k][1] + "/" + grp[k][0] + " " + t("back_inside"); }));
     }
     var stI = D.intraday && D.intraday.instruments && D.intraday.instruments[S.sym] && D.intraday.instruments[S.sym].stats;
+    if (stI && stI.setups && stI.setups.sb_live_n != null) stI = stI.setups;
     if (stI && stI.sb_live_n != null) {
       live += '<div class="c-sub">' + esc(t("sb")) + "</div>" + '<div class="kv"><span>since ' + esc(stI.sb_live_since || "") + '</span><b class="mono">' +
         stI.sb_live_n + " trades · " + (stI.sb_live_win != null ? pct01(stI.sb_live_win) + " win" : "") + (stI.sb_live_avg_r != null ? " · avg " + stI.sb_live_avg_r + "R" : "") + "</b></div>";
