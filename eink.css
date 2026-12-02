@@ -1,0 +1,72 @@
+/* Market Pulse — Kindle E-ink theme (matte paper, deep ink, two semantic colours) */
+:root{--paper:#F6F5F0;--paper2:#ECEAE2;--card:#FBFAF7;--ink:#141413;--ink2:#3B3A36;--mute:#6B6962;--hair:#D6D3CD;
+  --bull:#0F766E;--bear:#B91C1C;--watch:#92400E;--accent:#3d3db8}
+html.night{--paper:#161614;--paper2:#1E1E1B;--card:#1B1B19;--ink:#E7E5DF;--ink2:#CFCBC2;--mute:#9A968C;--hair:#33322E;
+  --bull:#2DD4BF;--bear:#F87171;--watch:#FBBF24;--accent:#9B9BF2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--hair);padding:10px 16px 8px}
+.row1,.row2{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:760px;margin:0 auto}
+.row2{margin-top:8px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em}
+.tools{display:flex;gap:6px}
+.chip{border:1px solid var(--hair);background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.fresh{font-size:12px;color:var(--mute)}
+main{max-width:760px;margin:0 auto;padding:14px 16px calc(88px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.card.flush{padding:10px 8px 6px}
+.card.note{border-left:3px solid var(--watch)}
+.c-title{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;font-weight:600}
+.card.flush .c-title{padding:0 8px}
+.c-sub{font-size:13px;font-weight:600;margin:12px 0 4px;color:var(--ink2)}
+.price{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}
+.p-name{font-weight:600}
+.p-val{font-size:22px;font-weight:600}
+.p-chg{font-size:14px}
+.answer{border:1px solid var(--hair);border-left:4px solid var(--ink2);background:var(--card);border-radius:12px;padding:16px;margin-bottom:12px}
+.answer.bull{border-left-color:var(--bull)}
+.answer.bear{border-left-color:var(--bear)}
+.a-head{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.answer.bull .a-head{color:var(--bull)}
+.answer.bear .a-head{color:var(--bear)}
+.a-why{margin-top:4px;color:var(--ink2)}
+.v{font-weight:650;font-size:17px}
+.bull{color:var(--bull)}
+.bear{color:var(--bear)}
+.muted{color:var(--mute)}
+p{margin:6px 0}
+.range{font-size:20px;font-weight:600}
+.list{margin:4px 0;padding-left:18px}
+.list li{margin:5px 0}
+.news a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--hair)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--hair)}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--mute)}
+.kv b{font-weight:600;text-align:right}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+.tbl th{font-size:12px;color:var(--mute);font-weight:600}
+.tbl.small{font-size:13px}
+.r{text-align:right !important;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.badge.bull{color:var(--bull)}
+.badge.watch{color:var(--watch)}
+.badge.muted{color:var(--mute)}
+.warn{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--paper2);border-left:3px solid var(--watch)}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--accent);font-size:14px}
+.link{background:none;border:0;color:var(--accent);padding:4px 0;font:inherit;font-size:14px;cursor:pointer}
+.chart{width:100%;height:340px}
+.foot{font-size:12px;color:var(--mute);text-align:center;margin:18px 0}
+.foot a{color:var(--mute)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;background:var(--paper);
+  border-top:1px solid var(--hair);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{flex:1;max-width:160px;min-height:48px;background:none;border:0;color:var(--mute);font:inherit;font-size:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.bnav .ic{font-size:18px;line-height:1}
+.bnav button.on{color:var(--ink);font-weight:650}
+.bnav button.on .ic{color:var(--accent)}

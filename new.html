@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Market Pulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="eink.css?v=202612021531">
+<script>try{document.documentElement.classList.add(localStorage.getItem("mp_theme")==="dark"?"night":"light")}catch(e){document.documentElement.classList.add("light")}</script>
+</head>
+<body>
+<header class="top">
+  <div class="row1">
+    <div class="brand">Market Pulse</div>
+    <div class="tools">
+      <button id="langBtn" class="chip" type="button"></button>
+      <button id="themeBtn" class="chip" type="button" aria-label="Theme">◐</button>
+    </div>
+  </div>
+  <div class="row2">
+    <div id="idx" class="seg"></div>
+    <div id="fresh" class="fresh"></div>
+  </div>
+</header>
+<main id="main">
+  <section id="tab-home" class="tab"></section>
+  <section id="tab-levels" class="tab" hidden></section>
+  <section id="tab-macro" class="tab" hidden></section>
+  <section id="tab-proof" class="tab" hidden></section>
+  <p class="foot" id="foot"></p>
+</main>
+<nav class="bnav" id="bnav">
+  <button type="button" data-tab="home"><span class="ic">⌂</span><span class="lb"></span></button>
+  <button type="button" data-tab="levels"><span class="ic">▤</span><span class="lb"></span></button>
+  <button type="button" data-tab="macro"><span class="ic">◎</span><span class="lb"></span></button>
+  <button type="button" data-tab="proof"><span class="ic">✓</span><span class="lb"></span></button>
+</nav>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="labelfix.js?v=202612021531"></script>
+<script src="newapp.js?v=202612021531"></script>
+</body>
+</html>
