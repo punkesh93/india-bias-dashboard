@@ -112,6 +112,41 @@
     return d;
   }
 
+  /* Light theme: lines that are almost invisible on the light background get a readable slate colour */
+  function isLightTheme() {
+    var h = document.documentElement, b = document.body;
+    return (h && h.classList.contains("light")) || (b && b.classList.contains("light"));
+  }
+  function parseColor(c) {
+    if (typeof c !== "string") return null;
+    var m = c.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (m) {
+      var x = m[1].length === 3 ? m[1].split("").map(function (ch) { return ch + ch; }).join("") : m[1];
+      return { r: parseInt(x.slice(0, 2), 16), g: parseInt(x.slice(2, 4), 16), b: parseInt(x.slice(4, 6), 16), a: 1 };
+    }
+    m = c.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/i);
+    if (m) return { r: +m[1], g: +m[2], b: +m[3], a: m[4] == null ? 1 : +m[4] };
+    return null;
+  }
+  function faint(c) {
+    var p = parseColor(c);
+    if (!p) return false;
+    var l = (0.299 * p.r + 0.587 * p.g + 0.114 * p.b) / 255;
+    return l > 0.82 || p.a < 0.35;
+  }
+  function fixSeriesOpts(args) {
+    if (!isLightTheme()) return args;
+    for (var i = 0; i < args.length; i++) {
+      var o = args[i];
+      if (o && typeof o === "object" && !Array.isArray(o)) {
+        ["color", "lineColor"].forEach(function (k) {
+          if (typeof o[k] === "string" && faint(o[k])) o[k] = "#64748b";
+        });
+      }
+    }
+    return args;
+  }
+
   function wrapLabels(chart) {
     var labels = []; // {price, title, set, owner, pl}
 
@@ -178,7 +213,7 @@
     ["addLineSeries", "addCandlestickSeries", "addAreaSeries", "addBaselineSeries", "addHistogramSeries", "addSeries"].forEach(function (fn) {
       if (typeof chart[fn] === "function") {
         var f = chart[fn].bind(chart);
-        chart[fn] = function () { return wrapSeries(f.apply(null, arguments)); };
+        chart[fn] = function () { return wrapSeries(f.apply(null, fixSeriesOpts(Array.prototype.slice.call(arguments)))); };
       }
     });
     if (typeof chart.removeSeries === "function") {

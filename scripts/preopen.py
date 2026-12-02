@@ -10,6 +10,80 @@ import yfinance as yf
 from common import load, now_ist, save
 from trap_alert import SITE, inr, send
 
+# ---- US overnight context (added 2 Dec 2026; evidence in data/us_study.json) ----
+VIX_SPIKE = 0.15
+
+
+def _us_overnight():
+    out = {}
+    for key, t in (("spx", "^GSPC"), ("ndx", "^IXIC"), ("vix", "^VIX")):
+        try:
+            h = yf.Ticker(t).history(period="10d", auto_adjust=False)
+            c = h["Close"].dropna()
+            if len(c) < 2:
+                continue
+            last_date = c.index[-1].date()
+            if (datetime.now(timezone.utc).date() - last_date).days > 4:
+                continue
+            out[key] = {"last": round(float(c.iloc[-1]), 2),
+                        "chg": round(float(c.iloc[-1] / c.iloc[-2] - 1), 4),
+                        "date": str(last_date)}
+        except Exception as e:
+            print("US data failed", t, e)
+    return out
+
+
+def _us_lines(us):
+    lines = []
+    parts = []
+    if "spx" in us:
+        parts.append(f"S&P {us['spx']['chg'] * 100:+.1f}%")
+    if "ndx" in us:
+        parts.append(f"Nasdaq {us['ndx']['chg'] * 100:+.1f}%")
+    if "vix" in us:
+        parts.append(f"VIX {us['vix']['last']:.1f} ({us['vix']['chg'] * 100:+.0f}%)")
+    if parts:
+        lines.append("🇺🇸 US (raat): " + " · ".join(parts) + " — isse opening gap samajh aata hai, direction nahi.")
+    if "vix" in us and us["vix"]["chg"] > VIX_SPIKE:
+        lines.append(f"⚠️ US VIX raat mein {us['vix']['chg'] * 100:+.0f}% badha — aise din Sensex ki range "
+                     "normal se ~20% badi hoti hai (proven). Direction ka signal nahi hai.")
+    return lines
+
+
+_send_base = send
+
+
+def _save_us(us):
+    try:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "us_overnight.json")
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(us, f, indent=1)
+    except Exception as e:
+        print("us_overnight.json not saved:", e)
+
+
+def _insert_lines(text, extra):
+    lines = text.split("\n")
+    idx = next((i for i in range(len(lines) - 1, -1, -1) if "Full map" in lines[i]), None)
+    if idx is None:
+        return text + "\n\n" + "\n".join(extra)
+    while idx > 0 and lines[idx - 1].strip() == "":
+        idx -= 1
+    return "\n".join(lines[:idx] + [""] + extra + lines[idx:])
+
+
+def send(text, *args, **kwargs):
+    try:
+        us = _us_overnight()
+        _save_us(us)
+        extra = _us_lines(us)
+        if extra and isinstance(text, str):
+            text = _insert_lines(text, extra)
+    except Exception as e:
+        print("US context skipped:", e)
+    return _send_base(text, *args, **kwargs)
+# ---- end US overnight context ----
+
 IST = timezone(timedelta(hours=5, minutes=30))
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36", "Content-Type": "application/json"}
 SENSEX_CANDS = ["INDIAINX:SENSEX1!", "INX:SENSEX1!", "INDIAINX:SX1!"]

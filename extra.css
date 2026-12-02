@@ -164,3 +164,11 @@ html.light .trap-k.down, html.light .trap-k.dn { background: #f9dcdc !important;
 /* Declutter */
 .sec-head > p { display: none; }
 .psub a.on { background: #3d3db8; color: #fff; border-color: #3d3db8; }
+
+
+/* ---- Light theme: readable dropdowns (2 Dec 2026) ---- */
+html.light select, body.light select, .light select {
+  background: #ffffff !important; color: #1f2328 !important;
+  border: 1px solid #c9ced6 !important; border-radius: 10px;
+}
+html.light select option, body.light select option, .light select option { background: #ffffff; color: #1f2328; }
