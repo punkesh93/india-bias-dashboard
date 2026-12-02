@@ -46,11 +46,20 @@ def _us_lines(us):
         lines.append("🇺🇸 US (raat): " + " · ".join(parts) + " — isse opening gap samajh aata hai, direction nahi.")
     if "vix" in us and us["vix"]["chg"] > VIX_SPIKE:
         lines.append(f"⚠️ US VIX raat mein {us['vix']['chg'] * 100:+.0f}% badha — aise din Sensex ki range "
-                     "normal se ~20% badi hoti hai (proven). Direction ka signal nahi hai.")
+                     "normal se ~25% badi hoti hai aur trend day ka chance bhi zyada hai (36% vs 26%) — proven. Direction ka signal nahi hai.")
     return lines
 
 
 _send_base = send
+
+
+def _dt_add(text, mode):
+    try:
+        from daytype import add_to
+        return add_to(text, mode)
+    except Exception as e:
+        print("day-type skipped:", e)
+        return text
 
 
 def _save_us(us):
@@ -79,6 +88,7 @@ def send(text, *args, **kwargs):
         extra = _us_lines(us)
         if extra and isinstance(text, str):
             text = _insert_lines(text, extra)
+        text = _dt_add(text, "preopen")
     except Exception as e:
         print("US context skipped:", e)
     return _send_base(text, *args, **kwargs)

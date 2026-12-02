@@ -134,7 +134,18 @@ def _polish_text(text):
         print("hinglish polish skipped:", e)
         return text
 
+def _dt_add(text, mode):
+    try:
+        from daytype import add_to
+        return add_to(text, mode)
+    except Exception as e:
+        print("day-type skipped:", e)
+        return text
+
+
 def send(text, *args, **kwargs):
+    if __name__ == "__main__":
+        text = _dt_add(text, "1015")
     return _send_raw(_polish_text(text), *args, **kwargs)
 
 
