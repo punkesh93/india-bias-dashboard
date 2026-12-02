@@ -2,7 +2,8 @@
 """Day-type warnings for Telegram (proven conditions only; numbers come from data/daytype_study.json).
 flags('preopen')  -> lines for the 08:45 message (about today)
 flags('evening')  -> lines for the 20:15 message (about the next session)
-first_hour()      -> line for the 10:30 message (small first hour -> both-sides break risk)"""
+first_hour()      -> line for the 10:30 message (small first hour -> both-sides break risk)
+Wording: '100 mein se X din' + a 'Matlab:' sentence. Fixed templates, so numbers are always exact."""
 import json
 import os
 import re
@@ -14,6 +15,7 @@ import yfinance as yf
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 IST = timezone(timedelta(hours=5, minutes=30))
+HEADER = "📊 Day type (data se proven):"
 
 
 def _study():
@@ -31,6 +33,49 @@ def _row(st, rid):
     return None
 
 
+def _n(pct):
+    return str(pct).replace("%", "").strip()
+
+
+def _who(mode):
+    return "Previous day" if mode == "preopen" else "Aaj ka din"
+
+
+def _target(mode):
+    return "aaj" if mode == "preopen" else "next session mein"
+
+
+# ---------------- sentence templates ----------------
+def line_big(mode, r_last, rq, rs=None):
+    s = (f"• {_who(mode)} bada tha (range normal din se {r_last:.1f} guna). Aise din ke baad aane wale "
+         f"100 sessions mein se sirf ~{_n(rq['event'])} quiet hote hain (normal: ~{_n(rq['normal'])}).")
+    if rs:
+        s += (f" Dono taraf sweep wale (seek & destroy) din bhi thode zyada hote hain: "
+              f"~{_n(rs['event'])} (normal: ~{_n(rs['normal'])}).")
+    return s + f" Matlab: {_target(mode)} market shaant rehne ke chance kam hain."
+
+
+def line_nr7(mode, r):
+    return (f"• {_who(mode)} pichhle 7 dinon mein sabse chhota din tha (NR7). Aise din ke baad aane wale "
+            f"100 sessions mein se ~{_n(r['event'])} seek & destroy hote hain — price pehle ek taraf, phir doosri "
+            f"taraf ke stops le jaata hai (normal: ~{_n(r['normal'])}). Matlab: {_target(mode)} chop ka risk zyada hai.")
+
+
+def line_ivj(mode, chg, r):
+    when = "previous day" if mode == "preopen" else "aaj"
+    return (f"• India VIX {when} {chg * 100:.0f}% badha. Aise din ke baad aane wale 100 sessions mein se sirf "
+            f"~{_n(r['event'])} quiet hote hain (normal: ~{_n(r['normal'])}). "
+            f"Matlab: {_target(mode)} market shaant rehne ke chance kam hain.")
+
+
+def line_first_hour(fhr, r):
+    return (f"📊 First hour (09:15–10:15) chhota raha — range normal din ki sirf {fhr * 100:.0f}% thi. "
+            f"Aise 100 dinon mein se ~{_n(r['event'])} din baaki din mein price first hour ka high aur low dono "
+            f"tod deta hai (normal: ~{_n(r['normal'])}). Matlab: ek taraf ka breakout baad mein palat sakta hai — "
+            f"fake breakout ka risk zyada hai.")
+
+
+# ---------------- data ----------------
 def _clean_index(df):
     idx = pd.to_datetime(df.index)
     if idx.tz is not None:
@@ -72,7 +117,6 @@ def flags(mode):
     if len(h) < 30:
         return []
     atr_prior = _atr_next(h).shift(1)
-    last = h.iloc[-1]
     rng = h.High - h.Low
     r_last = float(rng.iloc[-1] / atr_prior.iloc[-1])
     nr7 = bool(rng.iloc[-1] <= rng.iloc[-7:].min())
@@ -84,26 +128,20 @@ def flags(mode):
     except Exception as e:
         print("India VIX failed:", e)
 
-    who = "Previous day" if mode == "preopen" else "Aaj ka din"
-    target = "aaj" if mode == "preopen" else "next session mein"
     lines = []
     if r_last >= 1.5:
-        rq, rs = _row(st, "big_y_quiet"), _row(st, "big_y_sd")
+        rq = _row(st, "big_y_quiet")
         if rq:
-            extra = f", seek & destroy ka risk thoda zyada ({rs['event']} vs {rs['normal']})" if rs else ""
-            lines.append(f"• {who} bada tha ({r_last:.1f}× ATR) — {target} quiet day ka chance kam hai "
-                         f"({rq['event']} vs normal {rq['normal']}){extra}.")
+            lines.append(line_big(mode, r_last, rq, _row(st, "big_y_sd")))
     if nr7:
         r = _row(st, "nr7_sd")
         if r:
-            lines.append(f"• {who} NR7 tha (7 din mein sabse chhota) — {target} seek & destroy (dono sides sweep) "
-                         f"ka risk zyada hai ({r['event']} vs normal {r['normal']}).")
+            lines.append(line_nr7(mode, r))
     if iv_chg is not None and iv_chg > 0.10:
         r = _row(st, "iv_jump_quiet")
         if r:
-            lines.append(f"• India VIX {iv_chg * 100:+.0f}% badha — {target} quiet day ka chance kam hai "
-                         f"({r['event']} vs normal {r['normal']}).")
-    out = ["📊 Day type (proven):"] + lines if lines else []
+            lines.append(line_ivj(mode, iv_chg, r))
+    out = [HEADER] + lines if lines else []
     _save({"mode": mode, "time": now.strftime("%Y-%m-%d %H:%M"), "session": str(h.index[-1].date()),
            "range_x_atr": round(r_last, 2), "nr7": nr7,
            "india_vix_chg": round(iv_chg, 4) if iv_chg is not None else None, "lines": out})
@@ -139,8 +177,7 @@ def first_hour():
     fhr = float((fb.High - fb.Low) / atr)
     if fhr > thr:
         return []
-    return [f"📊 First hour chhota raha ({fhr:.2f}× ATR) — aise din {r['event']} baar baaki din first hour ke "
-            f"dono sides todta hai (normal {r['normal']}). Fake breakout ka risk zyada hai."]
+    return [line_first_hour(fhr, r)]
 
 
 def insert_lines(text, extra):

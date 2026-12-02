@@ -43,10 +43,11 @@ def _us_lines(us):
     if "vix" in us:
         parts.append(f"VIX {us['vix']['last']:.1f} ({us['vix']['chg'] * 100:+.0f}%)")
     if parts:
-        lines.append("🇺🇸 US (raat): " + " · ".join(parts) + " — isse opening gap samajh aata hai, direction nahi.")
+        lines.append("🇺🇸 US market (raat): " + " · ".join(parts) + ". Isse aaj ka opening gap samajh aata hai — market open ke baad ki direction nahi.")
     if "vix" in us and us["vix"]["chg"] > VIX_SPIKE:
-        lines.append(f"⚠️ US VIX raat mein {us['vix']['chg'] * 100:+.0f}% badha — aise din Sensex ki range "
-                     "normal se ~25% badi hoti hai aur trend day ka chance bhi zyada hai (36% vs 26%) — proven. Direction ka signal nahi hai.")
+        lines.append(f"⚠️ US VIX raat mein {us['vix']['chg'] * 100:+.0f}% badha. Aise dinon mein Sensex ki range "
+                     "normal se ~25% badi hoti hai, aur 100 mein se ~36 din trend day hote hain (normal: ~26). "
+                     "Direction (upar ya neeche) ye nahi batata.")
     return lines
 
 
