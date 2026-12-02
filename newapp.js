@@ -162,7 +162,7 @@
     var rows = R.watch.map(function (w) {
       var on = fired.indexOf(w.id) >= 0;
       var hist = (w.hist_pct != null ? pct01(w.hist_pct) : "") + (w.hist_n ? ", n " + w.hist_n : "");
-      return "<li>" + esc(hi(w, "title")) + (hist ? ' <span class="muted mono">(' + esc(hist) + ")</span>" : "") +
+      return "<li>" + esc(hi(w, "title")) + (hist ? ' <span class="muted">(' + esc(hist) + ")</span>" : "") +
         (on ? ' <span class="badge watch">' + esc(t("fired")) + "</span>" : "") + "</li>";
     });
     return card(t("watch"), '<ul class="list">' + rows.join("") + "</ul>" + (fired.length ? "" : '<p class="muted">' + esc(t("none_fired")) + "</p>"));
@@ -423,7 +423,7 @@
   // ---------------- shell ----------------
   function renderHeader() {
     el("idx").innerHTML = SYMS.map(function (s) { return '<button type="button" class="chip' + (s[0] === S.sym ? " on" : "") + '" data-sym="' + s[0] + '">' + s[1] + "</button>"; }).join("");
-    el("langBtn").textContent = t("lang");
+    el("langBtn").innerHTML = S.lang === "hi" ? "EN · <b>HI</b>" : "<b>EN</b> · HI";
     var g = (D.narrative && D.narrative.generated) || "";
     el("fresh").textContent = g ? t("updated") + " " + g : "";
     var btns = document.querySelectorAll("#bnav button");

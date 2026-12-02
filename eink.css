@@ -70,3 +70,10 @@ summary{cursor:pointer;color:var(--accent);font-size:14px}
 .bnav .ic{font-size:18px;line-height:1}
 .bnav button.on{color:var(--ink);font-weight:650}
 .bnav button.on .ic{color:var(--accent)}
+
+/* polish 1 */
+.bnav{justify-content:center}
+.bnav button{max-width:190px}
+#langBtn b{font-weight:700}
+#langBtn{color:var(--mute)}
+#langBtn b{color:var(--ink)}
