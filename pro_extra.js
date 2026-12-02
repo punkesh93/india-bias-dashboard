@@ -125,11 +125,11 @@
           `Previous day high ${num(d.pdh)}: ${st[d.pdh_status] || d.pdh_status}.`,
           `Previous day low ${num(d.pdl)}: ${st[d.pdl_status] || d.pdl_status}.`,
         ];
-        if (O && O.kind === "rejection") L.push(`Opening sweep: pehle ghante ne yesterday ka ${O.side === "PDH" ? "high" : "low"} (${num(O.level)}) sweep karke wapas andar close kiya (rejection). 2 saal ke data mein aise din ${sr ? sr[0] : "~71%"} baar din range ke andar close hua.`);
-        if (O && O.kind === "held") L.push(`Opening break: pehle ghante ne yesterday ka ${O.side === "PDH" ? "high" : "low"} (${num(O.level)}) break karke beyond hold kiya. 2 saal ke data mein aise din sirf ${sr ? sr[1] : "~26%"} baar wapas andar close hua — continuation zyada common.`);
-        if (O && O.kind === "inside") L.push("Pehla ghanta yesterday ki range ke andar raha — opening sweep nahi hua.");
+        if (O && O.kind === "rejection") L.push(`Opening sweep: pehle ghante ne previous day ka ${O.side === "PDH" ? "high" : "low"} (${num(O.level)}) sweep karke wapas andar close kiya (rejection). 2 saal ke data mein aise din ${sr ? sr[0] : "~71%"} baar din range ke andar close hua.`);
+        if (O && O.kind === "held") L.push(`Opening break: pehle ghante ne previous day ka ${O.side === "PDH" ? "high" : "low"} (${num(O.level)}) break karke beyond hold kiya. 2 saal ke data mein aise din sirf ${sr ? sr[1] : "~26%"} baar wapas andar close hua — continuation zyada common.`);
+        if (O && O.kind === "inside") L.push("Pehla ghanta previous day ki range ke andar raha — opening sweep nahi hua.");
         html += `<div class="s-card"><div class="s-h">Today's session (15-min)</div><ul class="ticks">${L.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-          <p class="hint">Tomorrow ke key levels: upar ${num(I.next.pdh)} (aaj ka high), neeche ${num(I.next.pdl)} (aaj ka low) — yahan liquidity (stop-losses) hai.</p></div>`;
+          <p class="hint">Next session ke key levels: upar ${num(I.next.pdh)} (aaj ka high), neeche ${num(I.next.pdl)} (aaj ka low) — yahan liquidity (stop-losses) hai.</p></div>`;
       }
       let T = tests(key); if (!T.length) T = tests("SENSEX");
       const P = T.filter((t) => t.verdict === "Holds");

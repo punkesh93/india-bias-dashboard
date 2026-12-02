@@ -123,15 +123,15 @@ def clarity(T, df=None, key="SENSEX"):
         c, ph, pl = float(df.c.iloc[-1]), float(df.h.iloc[-2]), float(df.l.iloc[-2])
         ld = df.index[-1].strftime("%Y-%m-%d")
         if c > ph:
-            last = ("up", ld, f"closed above yesterday's high ({f(ph)})", f"yesterday ka high ({f(ph)}) toot ke upar close")
+            last = ("up", ld, f"closed above yesterday's high ({f(ph)})", f"previous day ka high ({f(ph)}) toot ke upar close")
         elif c < pl:
-            last = ("down", ld, f"closed below yesterday's low ({f(pl)})", f"yesterday ka low ({f(pl)}) toot ke neeche close")
+            last = ("down", ld, f"closed below yesterday's low ({f(pl)})", f"previous day ka low ({f(pl)}) toot ke neeche close")
         else:
-            last = ("range", ld, f"closed inside yesterday's range ({f(pl)} – {f(ph)})", f"yesterday ki range ({f(pl)} – {f(ph)}) ke andar close")
+            last = ("range", ld, f"closed inside yesterday's range ({f(pl)} – {f(ph)})", f"previous day ki range ({f(pl)} – {f(ph)}) ke andar close")
     word = {"up": "UP day", "down": "DOWN day", "range": "Range day"}
     if last and last[1] == today and hm >= "15:30":
         return {"state": last[0], "head": f"Today: {word[last[0]]}", "why": f"{nm} {last[2]}. Tomorrow's direction after 10:15.",
-                "head_hi": f"Aaj: {word[last[0]]}", "why_hi": f"{nm} {last[3]}. Tomorrow ka direction 10:15 ke baad."}
+                "head_hi": f"Aaj: {word[last[0]]}", "why_hi": f"{nm} {last[3]}. Next session ka direction 10:15 ke baad."}
     k, sd = d.get("kind"), d.get("side")
     if d.get("date") != today or k in (None, "pending"):
         te = f" Last session: {word[last[0]]} — {last[2]}." if last else ""
@@ -140,10 +140,10 @@ def clarity(T, df=None, key="SENSEX"):
                 "head_hi": "Direction: 10:15 ke baad", "why_hi": "Pehla ghanta (9:15–10:15) dekhne ke baad pata chalega." + th}
     if k == "held" and sd == "PDH":
         return {"state": "up", "head": "Clear direction: UP", "why": "Yesterday's high broke and is holding.",
-                "head_hi": "Clear direction: UP", "why_hi": "Yesterday ka high toot ke tika hai."}
+                "head_hi": "Clear direction: UP", "why_hi": "Previous day ka high toot ke tika hai."}
     if k == "held" and sd == "PDL":
         return {"state": "down", "head": "Clear direction: DOWN", "why": "Yesterday's low broke and is holding.",
-                "head_hi": "Clear direction: DOWN", "why_hi": "Yesterday ka low toot ke tika hai."}
+                "head_hi": "Clear direction: DOWN", "why_hi": "Previous day ka low toot ke tika hai."}
     if k == "rejection":
         return {"state": "range", "head": "No clear direction", "why": "Fake move — a range day so far.",
                 "head_hi": "Clear direction nahi", "why_hi": "Fake move — abhi tak range day."}
@@ -151,7 +151,7 @@ def clarity(T, df=None, key="SENSEX"):
         return {"state": "range", "head": "No clear direction", "why": "Both sides broke — volatile.",
                 "head_hi": "Clear direction nahi", "why_hi": "Dono side toote — volatile din."}
     return {"state": "range", "head": "No clear direction yet", "why": "The first hour stayed inside yesterday's range.",
-            "head_hi": "Clear direction nahi (abhi tak)", "why_hi": "Pehla ghanta yesterday ki range ke andar raha."}
+            "head_hi": "Clear direction nahi (abhi tak)", "why_hi": "Pehla ghanta previous day ki range ke andar raha."}
 
 
 def build(key, df, sm, T, H, TS):

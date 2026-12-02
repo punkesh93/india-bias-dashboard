@@ -23,7 +23,7 @@
     if (!I || !I.bars || I.bars.length < 10) return;
     el.style.position = "relative";
     const L = light();
-    const chart = LightweightCharts.createChart(el, {
+    const chart = window.MP_CREATE(LightweightCharts.createChart, el, {
       autoSize: true,
       layout: { background: { type: "solid", color: L ? "#e3e3e3" : "transparent" }, textColor: L ? "#555" : "#8a96ad", fontSize: 11 },
       grid: { vertLines: { color: L ? "rgba(0,0,0,.04)" : "rgba(148,163,184,.06)" }, horzLines: { color: L ? "rgba(0,0,0,.04)" : "rgba(148,163,184,.06)" } },

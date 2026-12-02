@@ -34,7 +34,7 @@ def px(prices, key):
     return rows[-1]["c"], (rows[-1]["c"] / rows[-2]["c"] - 1) * 100
 
 
-def send(text):
+def _send_raw(text):
     if os.environ.get("DRY_RUN"):
         print(text)
         return
@@ -55,13 +55,13 @@ def send(text):
 def phase_line(d, S):
     k, up = d.get("kind"), d.get("side") == "PDH"
     if k == "rejection":
-        return f"🪤 Fake move {'↑' if up else '↓'} — yesterday ka {'high' if up else 'low'} {inr(d.get('level'))} sweep, wapas andar. History: {S.get('daily_rej', '71%')} din range ke andar close."
+        return f"🪤 Fake move {'↑' if up else '↓'} — previous day ka {'high' if up else 'low'} {inr(d.get('level'))} sweep, wapas andar. History: {S.get('daily_rej', '71%')} din range ke andar close."
     if k == "held":
-        return f"🚀 Real move {'↑' if up else '↓'} — yesterday ka {'high' if up else 'low'} {inr(d.get('level'))} toot ke hold."
+        return f"🚀 Real move {'↑' if up else '↓'} — previous day ka {'high' if up else 'low'} {inr(d.get('level'))} toot ke hold."
     if k == "both":
         return "↔️ Dono side sweep — volatile din."
     if k == "inside":
-        return f"Range day — first hour yesterday ki range ({inr(d.get('pdl'))} – {inr(d.get('pdh'))}) ke andar."
+        return f"Range day — first hour previous day ki range ({inr(d.get('pdl'))} – {inr(d.get('pdh'))}) ke andar."
     return "First hour abhi complete nahi."
 
 
@@ -123,6 +123,19 @@ def main():
     if send("\n".join(L)):
         state["morning"] = today
         save("alert_state.json", state)
+
+
+
+def _polish_text(text):
+    try:
+        from hinglish import polish
+        return polish(text)
+    except Exception as e:
+        print("hinglish polish skipped:", e)
+        return text
+
+def send(text, *args, **kwargs):
+    return _send_raw(_polish_text(text), *args, **kwargs)
 
 
 if __name__ == "__main__":

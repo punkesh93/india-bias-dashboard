@@ -55,13 +55,13 @@ def _send_raw(text):
 def phase_line(d, S):
     k, up = d.get("kind"), d.get("side") == "PDH"
     if k == "rejection":
-        return f"🪤 Fake move {'↑' if up else '↓'} — yesterday ka {'high' if up else 'low'} {inr(d.get('level'))} sweep, wapas andar. History: {S.get('daily_rej', '71%')} din range ke andar close."
+        return f"🪤 Fake move {'↑' if up else '↓'} — previous day ka {'high' if up else 'low'} {inr(d.get('level'))} sweep, wapas andar. History: {S.get('daily_rej', '71%')} din range ke andar close."
     if k == "held":
-        return f"🚀 Real move {'↑' if up else '↓'} — yesterday ka {'high' if up else 'low'} {inr(d.get('level'))} toot ke hold."
+        return f"🚀 Real move {'↑' if up else '↓'} — previous day ka {'high' if up else 'low'} {inr(d.get('level'))} toot ke hold."
     if k == "both":
         return "↔️ Dono side sweep — volatile din."
     if k == "inside":
-        return f"Range day — first hour yesterday ki range ({inr(d.get('pdl'))} – {inr(d.get('pdh'))}) ke andar."
+        return f"Range day — first hour previous day ki range ({inr(d.get('pdl'))} – {inr(d.get('pdh'))}) ke andar."
     return "First hour abhi complete nahi."
 
 
@@ -102,7 +102,7 @@ def main():
     L.append("")
     nx = Dj.get("next") or {}
     if nx.get("high70"):
-        L.append(f"Tomorrow ka range (70%): {inr(nx['low70'])} – {inr(nx['high70'])}")
+        L.append(f"Next session ki range (70%): {inr(nx['low70'])} – {inr(nx['high70'])}")
     F = K.get("focus") or {}
     a, b = (F.get("above") or [None])[0], (F.get("below") or [None])[0]
     lv = [x for x in (f"↑ {inr(a['price'])}" if a else "", f"↓ {inr(b['price'])}" if b else "") if x]
@@ -154,11 +154,11 @@ def _day_word(sym):
 def _relabel(text):
     import re as _re
     fixes = [
-        (r"\b[Kk]al ki range\b", "yesterday ki range"),
-        (r"\bKal ka range\b", "Tomorrow ka range"),
-        (r"\bkal ka range\b", "tomorrow ka range"),
-        (r"\bKal ka direction\b", "Tomorrow ka direction"),
-        (r"\bkal ka direction\b", "tomorrow ka direction"),
+        (r"\b[Kk]al ki range\b", "previous day ki range"),
+        (r"\bKal ka range\b", "Next session ki range"),
+        (r"\bkal ka range\b", "next session ki range"),
+        (r"\bKal ka direction\b", "Next session ka direction"),
+        (r"\bkal ka direction\b", "next session ka direction"),
     ]
     for p, r in fixes:
         text = _re.sub(p, r, text)
@@ -173,8 +173,16 @@ def _relabel(text):
         out.append(line)
     return "\n".join(out)
 
+def _polish_text(text):
+    try:
+        from hinglish import polish
+        return polish(text)
+    except Exception as e:
+        print("hinglish polish skipped:", e)
+        return text
+
 def send(text, *args, **kwargs):
-    return _send_raw(_relabel(text), *args, **kwargs)
+    return _send_raw(_polish_text(_relabel(text)), *args, **kwargs)
 
 
 if __name__ == "__main__":

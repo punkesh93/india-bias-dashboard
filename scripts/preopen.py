@@ -65,18 +65,18 @@ def main():
     word = "upar" if gap > 0 else "neeche"
     if size == "flat":
         head = f"Flat open (~{gap:+,.0f}) — Sensex ~{inr(est)}"
-        lines = [f"Gap chhota hai — yesterday ki range {inr(pl)} – {inr(ph)} hi main reference hai."]
+        lines = [f"Gap chhota hai — previous day ki range {inr(pl)} – {inr(ph)} hi main reference hai."]
     else:
         head = f"Gap {side} ~{gap:+,.0f} ({size}) — Sensex open ~{inr(est)}"
         lines = []
         if b:
-            lines.append(f"{'Small' if size == 'small' else 'Big'} gap: yesterday ka close {inr(pc)} tak wapas aana "
+            lines.append(f"{'Small' if size == 'small' else 'Big'} gap: previous day ka close {inr(pc)} tak wapas aana "
                          f"{'aksar hota hai' if b['fill'] >= 50 else 'kam hota hai'} (~{b['fill']}% din)")
-            lines.append(f"Aise din ~{b['kept_gap_side']}% baar yesterday ka close ke {word} khatam hote hain")
+            lines.append(f"Aise din ~{b['kept_gap_side']}% baar previous day ka close ke {word} khatam hote hain")
     if loc != "inside":
         o = (st.get("outside") or {}).get("above high" if loc == "above" else "below low") or {}
         stay = 100 - o["back_inside"] if o.get("back_inside") is not None else None
-        lines.append(f"Open yesterday ki range ke {'upar' if loc == 'above' else 'neeche'} ({inr(ph if loc == 'above' else pl)}) → "
+        lines.append(f"Open previous day ki range ke {'upar' if loc == 'above' else 'neeche'} ({inr(ph if loc == 'above' else pl)}) → "
                      + (f"~{stay}% din bahar hi tikta hai" if stay else "aksar bahar tikta hai"))
     lines.append("Direction (open ke baad): 10:15 ke baad — gap se direction nahi pata chalta.")
 
