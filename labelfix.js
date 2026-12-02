@@ -76,6 +76,42 @@
     try { chart.timeScale(); } catch (e) { /* ignore */ }
   }
 
+  /* Yahoo sometimes returns a bad high/low on the last 15-min bar of the day.
+     Per session: the last bar is clipped to its body if a wick is > 4x the day's median bar range
+     AND goes beyond every other bar of the day; any other bar only if the wick is > 10x (glitch).
+     Objects are fixed in place so the OHLC readout shows the clean values too. */
+  function cleanBars(d) {
+    if (!Array.isArray(d) || d.length < 3 || !d[0] || d[0].high == null || d[0].open == null) return d;
+    var dayOf = function (b) {
+      var t = typeof b.time === "number" ? b.time : Date.parse(b.time) / 1000;
+      return Math.floor((t + 19800) / 86400);
+    };
+    var i = 0;
+    while (i < d.length) {
+      var j = i, k = dayOf(d[i]);
+      while (j + 1 < d.length && dayOf(d[j + 1]) === k) j++;
+      var ranges = [];
+      for (var x = i; x <= j; x++) ranges.push(d[x].high - d[x].low);
+      ranges.sort(function (a, b) { return a - b; });
+      var med = ranges[Math.floor(ranges.length / 2)] || 0;
+      if (med > 0 && j > i) {
+        for (var y = i; y <= j; y++) {
+          var b = d[y];
+          var top = Math.max(b.open, b.close), bot = Math.min(b.open, b.close);
+          var lim = (y === j) ? 4 : 10;
+          var oh = -Infinity, ol = Infinity;
+          for (var z = i; z <= j; z++) {
+            if (z !== y) { oh = Math.max(oh, d[z].high); ol = Math.min(ol, d[z].low); }
+          }
+          if (b.high - top > lim * med && b.high > oh) b.high = top;
+          if (bot - b.low > lim * med && b.low < ol) b.low = bot;
+        }
+      }
+      i = j + 1;
+    }
+    return d;
+  }
+
   function wrapLabels(chart) {
     var labels = []; // {price, title, set, owner, pl}
 
@@ -120,7 +156,7 @@
       if (s.setData) {
         var sd = s.setData.bind(s);
         s.setData = function (d) {
-          var r = sd(d);
+          var r = sd(cleanBars(d));
           try {
             var o = s.options ? s.options() : {};
             if (o.title && d && d.length) {
