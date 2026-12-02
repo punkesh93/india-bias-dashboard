@@ -177,3 +177,7 @@ calibrated reach odds. Everything directional remains unproven.
 - Adopted for display only: nearest unfilled 15-min FVG above/below (amber, ICT idea) and unfilled opening gap line (teal).
 - Pro now uses tabs (one section at a time); Story shows top 3 reasons, rest folded.
 - Telegram: morning sends 10:20-14:00 only; evening only after 15:35 (late GitHub runs stay silent).
+
+
+## Note — US -> India study (2 Dec 2026)
+scripts/us_study.py -> data/us_study.json. S&P 500, Nasdaq, VIX, crude, gold, DXY, US10Y vs Sensex since 2007. Only US closes before the Indian open are used. Holds = |z|>=3 and same sign (|z|>=1.5) in both halves. Research only; nothing shown on the dashboard until a test holds.
