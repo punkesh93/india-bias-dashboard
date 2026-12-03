@@ -144,3 +144,12 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# --- AI re-ranking of headlines (order only; keyword order kept if it fails) ---
+if __name__ == "__main__":
+    try:
+        import news_rank
+        news_rank.run()
+    except Exception as _e:
+        print("news_rank skipped:", _e)
