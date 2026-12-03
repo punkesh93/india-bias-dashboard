@@ -172,3 +172,9 @@ html.light select, body.light select, .light select {
   border: 1px solid #c9ced6 !important; border-radius: 10px;
 }
 html.light select option, body.light select option, .light select option { background: #ffffff; color: #1f2328; }
+/* ===== Long-term focus: hidden sections (delete this block to bring them back) ===== */
+#ict, #bias, #global, #scanner, #intraday, #backtest, #guide, #news { display: none !important; }
+#psub a[href="#ict"], #psub a[href="#bias"], #psub a[href="#global"], #psub a[href="#scanner"],
+#psub a[href="#intraday"], #psub a[href="#backtest"], #psub a[href="#guide"], #psub a[href="#news"],
+.psub a[href="#ict"], .psub a[href="#bias"], .psub a[href="#global"], .psub a[href="#scanner"],
+.psub a[href="#intraday"], .psub a[href="#backtest"], .psub a[href="#guide"], .psub a[href="#news"] { display: none !important; }
