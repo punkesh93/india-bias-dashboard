@@ -34,6 +34,11 @@ jobs:
           python scripts/build_bias.py
           python scripts/build_story.py
           python scripts/ict_engine.py
+      - name: Rank news (AI order, keyword fallback)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python scripts/news_rank.py
+        continue-on-error: true
       - name: Commit data
         run: |
           git config user.name "github-actions[bot]"
