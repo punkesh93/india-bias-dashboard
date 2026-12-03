@@ -66,7 +66,7 @@ def run(max_items=40, pause=3.0):
         it["w"] = round(score, 2)
         tag = TAG.get(it.get("ai_topic"))
         tags = it.get("tags") or []
-        if tag and tag not in tags:
+        if tag and not tags:
             it["tags"] = [tag] + tags
     items.sort(key=lambda x: x.get("w", 0), reverse=True)
     data["items"] = items

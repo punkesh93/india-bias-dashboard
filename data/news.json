@@ -22,7 +22,6 @@
    "group": "india",
    "time": "2026-12-02T18:16+05:30",
    "tags": [
-    "RBI",
     "Fed / US rates",
     "RBI / India macro"
    ],
@@ -38,7 +37,6 @@
    "group": "india",
    "time": "2026-12-02T16:19+05:30",
    "tags": [
-    "Crude/₹",
     "Dollar / Rupee"
    ],
    "w": 8.94,
@@ -53,7 +51,6 @@
    "group": "india",
    "time": "2026-12-02T08:26+05:30",
    "tags": [
-    "Crude/₹",
     "Fed / US rates",
     "Crude oil"
    ],
@@ -69,7 +66,6 @@
    "group": "india",
    "time": "2026-12-02T09:57+05:30",
    "tags": [
-    "Results",
     "India markets"
    ],
    "w": 7.14,
@@ -84,7 +80,6 @@
    "group": "us",
    "time": "2026-12-01T18:40+05:30",
    "tags": [
-    "FII",
     "Dollar / Rupee",
     "RBI / India macro"
    ],
@@ -100,7 +95,6 @@
    "group": "us",
    "time": "2026-12-02T15:46+05:30",
    "tags": [
-    "Fed/US",
     "Fed / US rates"
    ],
    "w": 6.36,
@@ -115,7 +109,6 @@
    "group": "us",
    "time": "2026-12-02T16:09+05:30",
    "tags": [
-    "Fed/US",
     "Dollar / Rupee"
    ],
    "w": 6.12,
@@ -130,7 +123,6 @@
    "group": "india",
    "time": "2026-12-02T13:01+05:30",
    "tags": [
-    "RBI",
     "RBI / India macro"
    ],
    "w": 6.12,
@@ -145,7 +137,6 @@
    "group": "india",
    "time": "2026-12-02T12:02+05:30",
    "tags": [
-    "RBI",
     "Dollar / Rupee"
    ],
    "w": 5.88,
@@ -160,7 +151,6 @@
    "group": "india",
    "time": "2026-12-02T14:27+05:30",
    "tags": [
-    "RBI",
     "RBI / India macro"
    ],
    "w": 5.1,
@@ -175,7 +165,6 @@
    "group": "us",
    "time": "2026-12-02T18:13+05:30",
    "tags": [
-    "Fed/US",
     "Fed / US rates",
     "Dollar / Rupee"
    ],
@@ -191,7 +180,6 @@
    "group": "us",
    "time": "2026-12-02T17:54+05:30",
    "tags": [
-    "Fed/US",
     "Fed / US rates",
     "Dollar / Rupee"
    ],
@@ -207,7 +195,6 @@
    "group": "us",
    "time": "2026-12-02T17:45+05:30",
    "tags": [
-    "Fed/US",
     "Dollar / Rupee"
    ],
    "w": 4.56,
@@ -222,7 +209,6 @@
    "group": "us",
    "time": "2026-12-02T11:15+05:30",
    "tags": [
-    "Fed/US",
     "Fed / US rates",
     "Dollar / Rupee"
    ],
@@ -238,7 +224,6 @@
    "group": "us",
    "time": "2026-12-02T18:02+05:30",
    "tags": [
-    "Fed/US",
     "Fed / US rates",
     "Dollar / Rupee"
    ],
@@ -254,7 +239,6 @@
    "group": "us",
    "time": "2026-12-02T15:54+05:30",
    "tags": [
-    "Fed/US",
     "Dollar / Rupee"
    ],
    "w": 4.5,
@@ -269,7 +253,6 @@
    "group": "us",
    "time": "2026-12-02T12:25+05:30",
    "tags": [
-    "Fed/US",
     "Dollar / Rupee"
    ],
    "w": 4.5,
@@ -284,7 +267,6 @@
    "group": "india",
    "time": "2026-12-02T09:00+05:30",
    "tags": [
-    "FII",
     "FII flows"
    ],
    "w": 3.9,
@@ -299,7 +281,6 @@
    "group": "india",
    "time": "2026-12-02T06:33+05:30",
    "tags": [
-    "Fed/US",
     "Global risk"
    ],
    "w": 3.42,
@@ -314,7 +295,6 @@
    "group": "india",
    "time": "2026-12-02T19:01+05:30",
    "tags": [
-    "Fed/US",
     "Crude oil",
     "Global risk"
    ],
@@ -330,7 +310,6 @@
    "group": "india",
    "time": "2026-12-01T20:05+05:30",
    "tags": [
-    "FII",
     "RBI / India macro"
    ],
    "w": 3.22,
@@ -345,7 +324,6 @@
    "group": "rbi",
    "time": "2026-12-03T01:25+05:30",
    "tags": [
-    "RBI",
     "RBI / India macro"
    ],
    "w": 3.06,
@@ -360,7 +338,6 @@
    "group": "india",
    "time": "2026-12-02T17:23+05:30",
    "tags": [
-    "Results",
     "FII flows"
    ],
    "w": 2.7,
@@ -375,7 +352,6 @@
    "group": "rbi",
    "time": "2026-12-03T00:30+05:30",
    "tags": [
-    "RBI",
     "RBI / India macro"
    ],
    "w": 2.4,
@@ -390,7 +366,6 @@
    "group": "rbi",
    "time": "2026-12-02T22:35+05:30",
    "tags": [
-    "RBI",
     "RBI / India macro"
    ],
    "w": 2.4,
@@ -419,7 +394,6 @@
    "group": "india",
    "time": "2026-12-02T10:59+05:30",
    "tags": [
-    "Results",
     "Global risk"
    ],
    "w": 1.8,
@@ -434,7 +408,6 @@
    "group": "india",
    "time": "2026-12-02T16:12+05:30",
    "tags": [
-    "Results",
     "India markets"
    ],
    "w": 1.2,
