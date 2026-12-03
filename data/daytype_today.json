@@ -1,9 +1,9 @@
 {
- "mode": "evening",
- "time": "2026-12-02 20:50",
+ "mode": "preopen",
+ "time": "2026-12-03 08:45",
  "session": "2026-12-02",
  "range_x_atr": 0.72,
  "nr7": false,
- "india_vix_chg": 0.0206,
+ "india_vix_chg": 0.0209,
  "lines": []
 }
