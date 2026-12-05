@@ -181,3 +181,71 @@ calibrated reach odds. Everything directional remains unproven.
 
 ## Note — US -> India study (2 Dec 2026)
 scripts/us_study.py -> data/us_study.json. S&P 500, Nasdaq, VIX, crude, gold, DXY, US10Y vs Sensex since 2007. Only US closes before the Indian open are used. Holds = |z|>=3 and same sign (|z|>=1.5) in both halves. Research only; nothing shown on the dashboard until a test holds.
+
+---
+
+## Update — 05 Dec 2026: AI news ranking, US snapshot, Telegram AI assistant on Cloudflare, Kotak live data
+
+### 1. Daily schedule (unchanged, all IST, Mon–Fri)
+| Time | Trigger | Workflow / script | Telegram |
+|---|---|---|---|
+| 08:45 | cron-job.org "Market Pulse pre-open" (GitHub cron 08:45 = backup) | preopen.yml → scripts/preopen.py | 🌅 Pre-open (gap, US line, day-type lines) |
+| 10:30 | cron-job.org "Market Pulse morning" | trap.yml → scripts/traps.py + trap_alert.py | ☀️ 10:15 state (first-hour day-type line if small first hour) |
+| 20:15 | cron-job.org "Market Pulse evening" (GitHub cron = late backup, stays silent via guards) | update.yml → build scripts + news_rank.py + telegram_brief.py | 🌙 Evening brief |
+Guards: alert_state.json keys morning / evening / preopen (once per day). Evening brief refuses 09:00–15:35 — do NOT press "Run workflow" on update.yml during the day/morning, it would send tonight's brief early.
+
+### 2. News ranking with AI (new)
+- scripts/news_rank.py: scores each headline with OpenRouter Decisions model `antdigital/lingdt-decision-fast-1.0:free` (endpoint POST https://openrouter.ai/api/alpha/decisions; questions: noul "moves_india", choice "topic").
+- Score: w = 0.6 × keyword weight + 6 × p(moves India) + 1.5 if topic fed_us − 5 if promo pitch ("ETFs to", "stocks to buy"...). Original weight kept as w_kw. Items re-sorted; topic tag added only when headline has no tags.
+- Runs as its own step "Rank news (AI order, keyword fallback)" in update.yml after "Build bias, story and ICT map" (news.json is built inside ict_engine → extras → traps → news.main). continue-on-error; if key missing / model fails → "keyword order kept".
+- Secret: OPENROUTER_API_KEY (GitHub Actions + Colab). telegram_brief.py picks 📰 by -w, so it uses the AI order automatically.
+- Morning trap.yml rebuilds news in keyword order (not ranked; deliberate — avoids delaying the 10:30 alert).
+- Tested 03 Dec: model top picks = RBI MPC, rupee/outflows, crude+US yields, sell-off triggers; junk pushed down. Weakness: underrates Fed/US items (hence +1.5), near-binary scores (use for ordering only).
+- Rejected: openai/gpt-6-luna-decisions as a direction/odds source (model guesses ≠ tested stats).
+
+### 3. US overnight snapshot in preopen.json (new)
+- preopen.py appends a block `_us_snapshot()` under `if __name__ == "__main__"`: S&P (^GSPC), Nasdaq (^IXIC), VIX (^VIX) last COMPLETED US session (bars dated before today IST) → preopen.json key "us": {spx|ndx|vix: {date, last, chg}} (chg = fraction).
+- Reason: data/us_overnight.json was never committed by preopen.yml; preopen.json is.
+
+### 4. Dashboard
+- Redesign (new.html / eink.css / newapp.js) built, reviewed, REMOVED on user request (commit dd336df "Remove redesign preview"). Old index.html remains the dashboard.
+- Long-term focus (user OK'd): CSS block "Long-term focus: hidden sections" to append to extra.css (via GitHub web editor) hides Pro sections #ict #bias #global #scanner #intraday #backtest #guide #news and their #psub links; keeps Market Story, Key levels, Trap Watch, Positioning, chart. Delete the block to restore. Simple view untouched. (Confirm whether applied.)
+
+### 5. Telegram AI assistant — Cloudflare Worker "market-pulse" (new, 24×7)
+URL: https://market-pulse.punkesh93.workers.dev  · bot @ICTMarketPulseBot · only TELEGRAM_CHAT_ID 897779425 is answered.
+Code backup: worker/market-pulse-worker.js in this repo (paste latest from Cloudflare editor whenever it changes).
+
+Design rule: CODE computes every number; Groq (openai/gpt-oss-120b, fallback llama-3.3-70b-versatile) only picks tools and writes Hinglish. A number guard checks every number in the AI reply against tool outputs + conversation; on mismatch the bot sends the exact tool data instead. ITM tables are sent exactly as computed (AI text replaced).
+
+Routes: POST /tg (Telegram webhook, header X-Telegram-Bot-Api-Secret-Token = WEBHOOK_SECRET) · GET /setup?key=WEBHOOK_SECRET (sets webhook; re-run after any bot-token change) · GET /test?key=WEBHOOK_SECRET (7 checks: KV, Kotak token, Groq, Telegram, Kotak chain from Cloudflare, last cron snapshot, webhook URL) · GET / ("running").
+Commands: /help /live [nifty] /itm <target> <stop|points> [ce|pe] [nifty] /state /levels /pd /stat <topic> /ict <term> /reset. Free Hinglish works; default index Sensex.
+Tools (AI): live_now, market_state, levels, pd_arrays, itm_table, stat (HISTORY), ict_term (HISTORY + meaning).
+Data sources: GitHub Pages data/*.json (intraday, traps, narrative, direction, daytype_today, heavy, research files…) cached 120 s; Kotak option chain for live.
+Labels enforced: TODAY vs HISTORY numbers never mixed; "NEXT SESSION" vs "baaki din" range (during market hours direction.next with asof=today is labelled rest-of-day); ICT AMD/heavyweights = context, proven nahi; NDOG 50% CE = chhota real edge (52% vs 45%); trap = Proven (71% vs 26%, weekly 61% vs 34%).
+NDOG/open uses traps.json daily.open / prev_close (first 15-min candle open, e.g. 03 Dec 84,167; Yahoo daily open differs ~33 pts).
+Chat memory: KV key hist:<chatId>, last 8 messages, 30 min window (TTL 1 h). /reset clears.
+Live engine: Cron Trigger `* 3-10 * * MON-FRI` (UTC; NOTE Cloudflare weekday numbering 1 = Sunday, so never use 1-5). Code acts only 09:14–15:31 IST. Each run: Kotak option chain for SENSEX (bse_fo) and NIFTY (nse_fo), count 20 → KV key "live": {t, date, idx:{SYM:{spot, prevClose, fut, expiry, lot, open, hi, lo, fhHi, fhLo}}, err}. High/low/first-hour = 1-minute samples (approx). Live trap check vs PDH/PDL (from traps.json; uses "Today high/low" levels when traps.daily.date < today).
+ITM calculator: nearest 4 ITM strikes + ATM; IV from LTP (Black-Scholes, r 6.5%), value at target/stop with T − 30 min, delta, time value (₹ and % of premium), decay per 15 min, capital per lot, net ₹ gain/loss per lot after CHARGES = ₹73 (user's average round trip), R = net reward ÷ net risk. Sort: R (1 decimal) then lower time-value %. No target → next liquidity level from traps levels as "reference target" (labelled, not a recommendation). Stop < 1000 = points. ESTIMATE only; bid-ask not included.
+Cloudflare settings: KV namespace MP_KV, binding variable name MP_KV (case-sensitive; code also accepts mp_kv). Secrets (type Secret, values never in repo/chat): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, GROQ_API_KEY, KOTAK_TOKEN, WEBHOOK_SECRET. Optional KOTAK_BASE_URL (default https://e43.kotaksecurities.com/).
+Free-plan limits fine: ~380 KV writes/day from cron + chat; 10 ms CPU per request.
+Colab assistant (bot loop via getUpdates) is RETIRED — do not run it (conflicts with the webhook).
+
+### 6. Kotak Neo Trade API findings (account UCC in Colab secret KOTAK_UCC)
+- Login (TOTP + MPIN) works: POST mis.kotaksecurities.com/login/1.0/tradeApiLogin → tradeApiValidate; baseUrl e43.kotaksecurities.com. Mobile must include +91.
+- WORKS with only `Authorization: <consumer key>` (no login): GET {base}market-data/1.0/watchlist/option-chain?exchange=bse_fo&underlying=SENSEX[&expiry=YYYY-MM-DD][&count=N] → common_data, call[], put[] (inst.strkPrc, quote.ltp/o/h/l/c/vol, oi.cur/prev, moneyness), spot {ltp, prevClose}, future {ltp}. Also watchlist/expiries.
+- FAILS 424 "Consumer key invalid": script-details/1.0/quotes and masterscrip/file-paths (both old and regenerated keys). Email to neo.api@kotak.com pending/recommended.
+- historical/details: interval values unknown ("1","minute","15minute" invalid; others hit 429 rate limit). Rate limit 10 req/s.
+- WebSocket: SDK create_websocket() connects (wss://sfeed.kotaksecurities.com/apifeed); methods subscribe_index / subscribe_scrips(WsToken). Not used (Worker polls the chain each minute instead).
+- SDK: pip kotakneoapi 3.0.13 (neo_api_client). Endpoint map in settings.py.
+- Static IP is required only for ORDER placement — we never place orders.
+
+### 7. Security (05 Dec)
+All keys were rotated after being exposed in screenshots: Telegram bot token (BotFather revoke → update Cloudflare, GitHub Actions secret TELEGRAM_BOT_TOKEN, Colab), Groq key, Kotak consumer key, WEBHOOK_SECRET. Store in Cloudflare as type Secret only. Never screenshot Variables pages.
+A second app ("My Assistant" general agent; KV pk-agent-memory) answered one /help → it was sharing the same bot token. It must use its own bot token.
+
+### 8. Open items
+1. Kotak quotes/scripmaster 424 → email Kotak; not blocking (option chain covers spot + strikes).
+2. Verify Monday 07 Dec: 08:45 pre-open arrives (new GitHub token), /test check 6 shows fresh snapshot after 09:15, /live works, "abhi trap bana?" live.
+3. Confirm extra.css long-term-focus block applied; Simple view not changed.
+4. Ideas next: live first-hour-size flag (needs ATR in Worker), live rest-of-day 70% range, Bank Nifty chain, live alerts pushed from cron (trap formed / range used / FVG touch), daily option-chain logging to KV/R2 for future ITM-depth tests, Groq weekly narrative, trade journal from Zerodha/Kotak P&L files, ATR-based stop suggestions (labelled).
+5. Earlier items still open: watch-signal review Feb–Mar 2027; purple 85,330 line on user's chart; NSE PE/PB test; holiday calendar for pre-open; launch questions (SEBI RA, data licence) before any sharing.
