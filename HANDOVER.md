@@ -249,3 +249,31 @@ A second app ("My Assistant" general agent; KV pk-agent-memory) answered one /he
 3. Confirm extra.css long-term-focus block applied; Simple view not changed.
 4. Ideas next: live first-hour-size flag (needs ATR in Worker), live rest-of-day 70% range, Bank Nifty chain, live alerts pushed from cron (trap formed / range used / FVG touch), daily option-chain logging to KV/R2 for future ITM-depth tests, Groq weekly narrative, trade journal from Zerodha/Kotak P&L files, ATR-based stop suggestions (labelled).
 5. Earlier items still open: watch-signal review Feb–Mar 2027; purple 85,330 line on user's chart; NSE PE/PB test; holiday calendar for pre-open; launch questions (SEBI RA, data licence) before any sharing.
+
+---
+
+## Update — 06 Dec 2026: Assistant v2 (formatting, ITM without AI, live alerts, chain log, multi-user)
+
+### Worker "market-pulse" v2 (Cloudflare) — what changed vs 05 Dec
+- Formatting: all tool outputs (/state /levels /pd /live /stat) are short emoji lines; ITM table = HTML <pre> block (aligned header via padStart), one "Calculator top" line, two footers; buttons for /itm.
+- ITM WITHOUT AI: plain messages with itm/atm/otm/strike/option (and not a concept question: kaise/how/what/methodology/difference…) go straight to the calculator. Parser: side words (upside/upar/up/bullish/call, downside/neeche/down/bearish/put; "ce/pe" only next to a number or itm/atm/otm — Hinglish "pe" means "on"), "SL 100"/"100 points" = stop points, "target 84177" or any number ≥1000 = target. Missing pieces filled from KV "itm:<chat>" (30 min); follow-up "SL 100 points" works when the previous ITM call was waiting. /itm with no args = repeat last table, else buttons (Sensex/BankNifty SL 100/150, Nifty 30/50).
+- Concept questions → AI with new tool options_guide (ITM vs ATM vs OTM method; states that best depth is NOT yet tested).
+- Number guard: on failure, one repair round ("rewrite using only tool numbers"); if still failing, sends tidy tool data.
+- Trap wording everywhere: "aise din 71% range ke andar close vs 26% (close location, trade success nahi) — Proven". AI told never to call it success/accuracy.
+- Models: openai/gpt-oss-120b → openai/gpt-oss-20b → llama-3.3-70b-versatile → llama-3.1-8b-instant (fallback chain for rate limits); errors are shown in the reply.
+
+### Live alerts (cron, 09:20–15:25 IST, once per day per index, stored in KV live.alerts)
+🪤 trap forming (first-hour sweep of PDH/PDL then back inside, from 10:16) · ⬆️/⬇️ break holding · ⏱ first hour small (≤0.39×ATR from ict.json; Proven 31% vs 22% both-sides break) · 📏 range ≥85% of ATR (context) · 🎯 NDOG 50% CE touch (gap ≥0.15%; History 52% vs 45%) · ✅ gap fill · 🧱 price inside an unfilled 15-min FVG (max 3/day/index).
+Recipients = admin + approved users without "alertsoff:<id>". /alerts on|off per chat.
+
+### Option-chain log (for future ITM-depth tests)
+Every 15 min 09:15–15:30: KV "oc:<date>:<SYM>:<HHMM>" = {t, spot, fut, expiry, lot, s:[[strike, ceLtp, ceOi, ceVol, peLtp, peOi, peVol]…]}, TTL 180 days, SENSEX + NIFTY. Export: GET /export?key=WEBHOOK_SECRET&date=YYYY-MM-DD. Plan: after 4–6 weeks, Colab pulls exports into data/oc_log/ and tests ITM depth (1/2/3 strikes ITM vs ATM) on trap days and first-hour setups; only then label a depth "Proven".
+
+### Multi-user
+Admin = TELEGRAM_CHAT_ID. KV "users" = [{id, name, added}]. Strangers get "private bot, send ID" and admin gets "👤 Access request … /adduser <id> <name>" (once/day per stranger, KV req:<id>). Admin commands: /adduser <id> <name>, /removeuser <id>, /users. /myid shows chat ID (groups have negative IDs). Per-user memory hist:<id>, ITM context itm:<id>.
+Limits: Groq free tier ≈ 3–5 active users; Kotak data is a personal API (keep circle small/private); public or paid sharing needs SEBI RA registration first (not legal advice).
+
+### Setup routes
+/setup?key=… now sets webhook with allowed_updates [message, callback_query] AND setMyCommands. Re-run after deploy or bot-token change. /test adds 6b_alerts_today, 7_users, 8b_updates.
+
+### KV budget (free 1,000 writes/day): ~380 live + ~52 chain logs + alerts + chat/ITM context. Watch if many users.
