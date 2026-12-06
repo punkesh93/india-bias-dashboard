@@ -293,3 +293,14 @@ Limits: Groq free tier ≈ 3–5 active users; Kotak data is a personal API (kee
 - **Social media & data**: SEBI RA Ad Code + SEBI PaRRVA (May 4, 2026) bar self-computed win rates, paper/simulated logs, and profit screenshots from promotional use. `yfinance`, NSE scraping, and Kotak Neo personal API cannot be redistributed in a paid/multi-user product (need TrueData/vendor redistribution or user-own-broker OAuth).
 - **Market & price test**: ~79–87.5 lakh active retail F&O traders in FY26 (87.7% loss-makers). Proposed ₹5,000 seed price test plan (lawyer pre-check → Free EOD → ₹499/mo Pro / ₹1,999 3-mo Founding Cohort, 14-day refund guardrail).
 - **Lawyer confirmation**: 6 Market Pulse grey areas flagged (Proven live vs EOD, Watch signals, `/itm` reference target + "Calculator top", `trap_log`/`bias_log` under PaRRVA, free `/adduser`, and public GitHub Pages data redistribution).
+
+---
+
+## Update — 06 Dec 2026 (Role A Journal Analysis)
+
+- Saved [team/journal/analyze_journal.py](team/journal/analyze_journal.py), [team/journal/trades_clean.csv](team/journal/trades_clean.csv) (99 anonymized round-trip trades), [team/journal/journal_report.md](team/journal/journal_report.md), and [team/journal/LOG.md](team/journal/LOG.md). All client IDs stripped; `team/journal/input/` is gitignored.
+- **Reconciliation**: Aug–Dec 2026 (`n = 76` round trips, 37 symbols) matches the broker P&L statement 100% (gross `-₹11,253.75`, charges `₹5,570.02` / `₹73.29` per RT, net `-₹16,823.77`, `z = -2.29`, PROVEN). July 2026 (`n = 23`, gross `-₹3,133.00`) uses the statutory schedule (`₹1,448.31` estimated).
+- **Overall (`n = 99`, Jul–Dec 2026)**: Gross `-₹14,386.75`, Charges `₹7,018.33` (`₹70.89`/RT), **Net `-₹21,405.08`**, Win Rate `52.5%`, Avg Win `+₹420.22` vs Avg Loss `-₹920.35`, PF `0.51`, Max DD `₹27,559.93`, `z = -2.55` (both halves negative) → **PROVEN** net negative.
+- **Proven leaks**: `NIFTY` (`n = 86`, `-₹25,809.53`, `z = -3.23`), `2+ entries/strike/day` (`n = 50`, `-₹13,798.13`, `z = -2.28`), `4–7 DTE` (`n = 50`, `-₹13,286.24`, `z = -2.63`, exploratory), `PE` (`n = 44`, `-₹14,421.30`, `z = -2.45`, likely market-direction effect), and `Trade 4+ of the day` (`n = 41`, `-₹10,812.14`, `z = -2.27`).
+- **Pre-specified rules (each alone)**: Max 3 trades/day (`n = 58`, `-₹10,592.94`, `proven nahi`), Stop after `-₹2,000` daily net loss (`n = 75`, `-₹20,448.88`, `PROVEN` loss), One side per index/day (`n = 88`, `-₹20,825.81`, `PROVEN` loss), Sensex only (`n = 13`, `+₹4,404.45`, `proven nahi`; all 13 trades listed with no verdict).
+- **Exit analysis**: Losers held longer (`8.80m` mean vs `6.37m` winners); Top 5 / Top 10 net losses = `25.8%` / `42.1%` of total net loss; loss on premium paid = `9.98%` mean (`29.16%` max); win rate drops after same-day loss (`66.7%` Trade 1 → `43.9%` after prior loss).
