@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from common import load, save
+from common import hl_check_line, load, save
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -125,6 +125,9 @@ def main():
         else:
             L.insert(1, f"🧭 <b>{cl['head_hi']}</b> — {cl.get('why_hi', '')}")
     L += ["", phase_line(d, S)]
+    hc_msg = hl_check_line(d.get("hl_check"), inr)
+    if hc_msg:
+        L.append(hc_msg)
     g = gap_line(d, S, "SENSEX")
     if g:
         L.append(g)

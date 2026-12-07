@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import yfinance as yf
 
-from common import load, now_ist, save
+from common import check_latest_hl, hl_check_line, load, now_ist, save
 from trap_alert import SITE, inr, send
 
 # ---- US overnight context (added 2 Dec 2026; evidence in data/us_study.json) ----
@@ -133,6 +133,7 @@ def main():
     S = last_session("^BSESN", today, hm)
     N = last_session("^NSEI", today, hm)
     pc, ph, pl = float(S["Close"].iloc[-1]), float(S["High"].iloc[-1]), float(S["Low"].iloc[-1])
+    hl_check = check_latest_hl("^BSESN", S.index[-1].strftime("%Y-%m-%d"), ph, pl)
     adr = float((S["High"] - S["Low"]).iloc[-14:].mean())
     try:
         q = tv(["NSEIX:NIFTY1!", "NSE:NIFTY1!"] + SENSEX_CANDS)
@@ -193,6 +194,8 @@ def main():
            "prev_high": round(ph, 2), "prev_low": round(pl, 2), "size": size, "open_loc": loc,
            "gift_sensex": {"symbol": gs[0], "price": gs[1][0], "volume": gs[1][1]} if gs else None,
            "head_hi": head, "lines_hi": lines}
+    if hl_check:
+        out["hl_check"] = hl_check
     save("preopen.json", out)
     print(f"source: {src} | GIFT {g[0]} vs ref {ref:.1f} → {gp * 100:+.2f}% | GIFT Sensex: {gs[0] + ' ' + str(gs[1][0]) if gs else 'not found / not trading'}")
 
@@ -205,6 +208,9 @@ def main():
             print("Pre-open already sent today - nothing sent.")
             return
     L = [f"🌅 <b>Pre-open · Sensex</b> · {now:%d %b}", f"<b>{head}</b>", "", "Matlab:"] + [f"• {x}" for x in lines]
+    hc_msg = hl_check_line(hl_check, inr)
+    if hc_msg:
+        L.append(hc_msg)
     if gs:
         L.append(f"GIFT Sensex: {inr(gs[1][0])}")
     L += ["", f'<a href="{SITE}">Full map</a> · <i>education only, not advice</i>']

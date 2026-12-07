@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 
 from backtest import daily
-from common import load, now_ist, save
+from common import check_latest_hl, load, now_ist, save
 import focus as FOC
 
 KEYS = ["SENSEX", "NIFTY", "BANKNIFTY"]
@@ -102,15 +102,19 @@ def open_fvgs(df, look=150):
             "below": sorted([x for x in out if x["high"] < c], key=lambda x: -x["high"])[:3]}
 
 
-def daily_trap(I, df=None):
+def daily_trap(I, df=None, ticker=None):
     td = I.get("today") or {}
     day, pdh, pdl = td.get("date"), td.get("pdh"), td.get("pdl")
+    hl_check = None
     if df is not None and day:
         prev = df[df.index < pd.Timestamp(day)]
         if len(prev):
             pdh, pdl = round(float(prev.h.iloc[-1]), 2), round(float(prev.l.iloc[-1]), 2)  # official daily bar
+            hl_check = check_latest_hl(ticker, prev.index[-1].strftime("%Y-%m-%d"), pdh, pdl, bars_15m=I.get("bars"))
     tb = [b for b in I.get("bars", []) if datetime.fromtimestamp(b["t"], timezone.utc).strftime("%Y-%m-%d") == day]
     base = {"date": day, "pdh": pdh, "pdl": pdl}
+    if hl_check:
+        base["hl_check"] = hl_check
     if tb and df is not None and day:
         _prev = df[df.index < pd.Timestamp(day)]
         if len(_prev) >= 15:
@@ -252,7 +256,7 @@ def main():
         out["instruments"][key] = {
             "close": round(float(df.c.iloc[-1]), 2), "asof": df.index[-1].strftime("%Y-%m-%d"),
             "structure": structure(df), "levels": levels(df), "range3y": rng(df, 756), "range12m": rng(df, 252),
-            "fvg": open_fvgs(df), "daily": daily_trap(I, df) if I else None, "weekly": weekly_trap(df),
+            "fvg": open_fvgs(df), "daily": daily_trap(I, df, TICK.get(key)) if I else None, "weekly": weekly_trap(df),
             "pd_taken": st.get("pd_level_taken"), "sessions": st.get("sessions"),
             "focus": FOC.focus(df, tables.get(key))}
         x = out["instruments"][key]
