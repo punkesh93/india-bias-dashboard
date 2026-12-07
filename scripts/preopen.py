@@ -160,13 +160,13 @@ def main():
     word = "upar" if gap > 0 else "neeche"
     prev_date = f"{S.index[-1]:%d %b}"
     if size == "flat":
-        head = f"Flat open (~{gap:+,.0f} pts) — Sensex ~{inr(est)}"
+        head = f"Flat open ({gap:+,.0f} pts) — Sensex ~{inr(est)}"
         lines = [
             f"Gap (expected open vs {prev_date} close) chhota hai.",
             f"Pichhla session ({prev_date}): low {inr(pl)} · high {inr(ph)}.",
         ]
     else:
-        head = f"Gap {side} ~{gap:+,.0f} pts ({size}) — Sensex open ~{inr(est)}"
+        head = f"Gap {side} {gap:+,.0f} pts ({size}) — Sensex open ~{inr(est)}"
         lines = []
         if b:
             lines.append(
