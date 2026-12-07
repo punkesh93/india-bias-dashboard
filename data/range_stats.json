@@ -1,0 +1,13 @@
+{
+ "asof": "2026-12-07",
+ "next_session": {
+  "n": 1213,
+  "close_in_range_pct": 65,
+  "full_hl_in_range_pct": 40
+ },
+ "rest_of_day": {
+  "n": 65,
+  "close_in_range_pct": 65,
+  "full_hl_in_range_pct": 18
+ }
+}

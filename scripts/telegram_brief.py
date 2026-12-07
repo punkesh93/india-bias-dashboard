@@ -117,10 +117,15 @@ def main():
     if st.get("verdict_hi"):
         L.append(f"Bada trend: {st['verdict_hi']}")
     L.append("")
+    rs = load("range_stats.json", {}) or {}
+    ns = rs.get("next_session") or {}
+    nc = ns.get("close_in_range_pct", 65)
+    nf = ns.get("full_hl_in_range_pct", 40)
     nx = Dj.get("next") or {}
     if nx.get("high70"):
-        asof_lbl = f", as of {_d(nx.get('asof'))}" if nx.get("asof") else ""
-        L.append(f"Next session ki range (70% estimate{asof_lbl}): {inr(nx['low70'])} – {inr(nx['high70'])}")
+        asof_lbl = f" (as of {_d(nx.get('asof'))})" if nx.get("asof") else ""
+        L.append(f"Next session ka andaza{asof_lbl}: {inr(nx['low70'])} – {inr(nx['high70'])} "
+                 f"(estimate: close ~{nc}% din andar; poora din andar sirf ~{nf}%)")
     F = K.get("focus") or {}
     a, b = (F.get("above") or [None])[0], (F.get("below") or [None])[0]
     lv = [x for x in (f"↑ {inr(a['price'])} (liquidity above highs)" if a else "", f"↓ {inr(b['price'])} (liquidity below lows)" if b else "") if x]

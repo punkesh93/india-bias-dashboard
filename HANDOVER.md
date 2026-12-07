@@ -277,3 +277,16 @@ Limits: Groq free tier ≈ 3–5 active users; Kotak data is a personal API (kee
 /setup?key=… now sets webhook with allowed_updates [message, callback_query] AND setMyCommands. Re-run after deploy or bot-token change. /test adds 6b_alerts_today, 7_users, 8b_updates.
 
 ### KV budget (free 1,000 writes/day): ~380 live + ~52 chain logs + alerts + chat/ITM context. Watch if many users.
+
+---
+
+## Note — 07 Dec 2026: "70% range" test & Yahoo daily-high discrepancy
+
+- **70% range out-of-sample check**: `direction.py` uses independent one-sided 70th percentiles (`q0.70(up)` and `q0.70(dn)`). On expanding walk-forward OOS (`n = 1,213` days, `2022-01-03` to `2026-12-04`), each edge holds ~70% alone (`high <= high70` `70.90%`, `low >= low70` `68.18%`), **close inside `[low70, high70]` is `65.21%` (`z = -3.64`)**, and **two-sided full High & Low inside is only `39.98%` (`z = -22.81`)**. Rest-of-day (`n = 65` days, `2026-08-31` to `2026-12-04`): full H/L inside `18.46%` (`z = -9.07`), close inside `64.62%`. Labelled **"estimate"** (not "Proven") in Telegram; measured stats saved in `data/range_stats.json`.
+- **Dashboard labels still saying "70% range" (need the same correction)**:
+  - `simple.js` line 102 (`"baaki din (70%)"`)
+  - `simple.js` line 103 (`"next session (70%)"`)
+  - `simple.js` line 143 (`"Range (70%): ..."`)
+  - `simple.js` line 144 (`"Aaj ka 70% range: ..."`)
+  - `scripts/direction.py` line 222 (CLI print `"Next session 70% range"`)
+- **Yahoo daily-high discrepancy (`07 Dec 2026`)**: Yahoo Finance `^BSESN` daily bar on `2026-12-07` reported `High = 84,505.04` vs TradingView `84,278.77`. Across the last `66` trading days in `data/intraday_hist/SENSEX_15m.csv` vs `data/prices.json`, `25` of `66` days differ by `> 0.1%` between Yahoo daily and 15-min max/min.

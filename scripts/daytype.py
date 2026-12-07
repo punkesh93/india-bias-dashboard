@@ -68,8 +68,9 @@ def line_ivj(mode, chg, r):
             f"Matlab: {_target(mode)} market shaant rehne ke chance kam hain.")
 
 
-def line_first_hour(fhr, r):
-    return (f"📊 First hour (09:15–10:15) chhota raha — range normal din ki sirf {fhr * 100:.0f}% thi. "
+def line_first_hour(fhr, r, dt_str=""):
+    d_lbl = f"{dt_str} · " if dt_str else ""
+    return (f"📊 {d_lbl}First hour (09:15–10:15) chhota raha — range normal din ki sirf {fhr * 100:.0f}% thi. "
             f"Aise 100 dinon mein se ~{_n(r['event'])} din baaki din mein price first hour ka high aur low dono "
             f"tod deta hai (normal: ~{_n(r['normal'])}). Matlab: ek taraf ka breakout baad mein palat sakta hai — "
             f"fake breakout ka risk zyada hai.")
@@ -177,7 +178,7 @@ def first_hour():
     fhr = float((fb.High - fb.Low) / atr)
     if fhr > thr:
         return []
-    return [line_first_hour(fhr, r)]
+    return [line_first_hour(fhr, r, now.strftime("%d %b"))]
 
 
 def insert_lines(text, extra):
@@ -194,6 +195,10 @@ def add_to(text, mode):
     if not isinstance(text, str):
         return text
     try:
+        if mode == "1015":
+            today_lbl = datetime.now(IST).strftime("%d %b")
+            if today_lbl not in text.split("\n")[0]:
+                return text
         extra = first_hour() if mode == "1015" else flags(mode)
     except Exception as e:
         print("day-type skipped:", e)

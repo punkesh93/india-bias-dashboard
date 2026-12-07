@@ -128,10 +128,13 @@ def main():
     g = gap_line(d, S, "SENSEX")
     if g:
         L.append(g)
+    rs = load("range_stats.json", {}) or {}
+    rc = (rs.get("rest_of_day") or {}).get("close_in_range_pct", 65)
     dt = Dj.get("today") or {}
     if dt.get("date") == d.get("date") and dt.get("bias_hi"):
         L.append(f"Bias (direction): {dt['bias_hi']} (direction proven nahi)")
-        L.append(f"Baaki din ki range (70% estimate): {inr(dt.get('lo70'))} – {inr(dt.get('hi70'))}")
+        L.append(f"Baaki din ka andaza: {inr(dt.get('lo70'))} – {inr(dt.get('hi70'))} "
+                 f"(estimate: close ~{rc}% din is range ke andar raha; high/low aksar bahar jaata hai)")
         for w in Dj.get("watch") or []:
             L.append(f"👀 Watch (proven nahi): {w['title_hi']}")
     L.append("")
