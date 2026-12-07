@@ -139,13 +139,13 @@ def main():
     if w.get("kind") == "rejection":
         side_w = "high" if w.get("side") == "PWH" else "low"
         L.append(
-            f"Week{wk_lbl}: pichhle week ka {side_w} {inr(w.get('level'))} sweep hua, "
+            f"Week{wk_lbl}: pichhle week ka official {side_w} {inr(w.get('level'))} sweep hua, "
             f"phir price range ke {'andar wapas aaya (trap)' if w.get('back_inside') else 'bahar hi raha'}"
         )
     elif w.get("kind") == "held":
         side_w = "high" if w.get("side") == "PWH" else "low"
         dir_w = "upar" if w.get("side") == "PWH" else "neeche"
-        L.append(f"Week{wk_lbl}: pichhle week ka {side_w} {inr(w.get('level'))} toota aur price {dir_w} tika hua hai (trap nahi)")
+        L.append(f"Week{wk_lbl}: pichhle week ka official {side_w} {inr(w.get('level'))} toota aur price {dir_w} tika hua hai (trap nahi)")
     wl = {k: v for k, v in (Dj.get("watch_live") or {}).items() if v.get("n")}
     if wl:
         L.append("👀 Watch record (live record, proven nahi):")

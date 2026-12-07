@@ -163,15 +163,15 @@ def main():
     if size == "flat":
         head = f"Flat open ({gap:+,.0f} pts) — Sensex ~{inr(est)}"
         lines = [
-            f"Gap (expected open vs {prev_date} close) chhota hai.",
-            f"Pichhla session ({prev_date}): low {inr(pl)} · high {inr(ph)}.",
+            f"Gap (expected open vs {prev_date} official close) chhota hai.",
+            f"Pichhla official session ({prev_date}): low {inr(pl)} · high {inr(ph)}.",
         ]
     else:
         head = f"Gap {side} {gap:+,.0f} pts ({size}) — Sensex open ~{inr(est)}"
         lines = []
         if b:
             lines.append(
-                f"{'Small' if size == 'small' else 'Big'} gap: {prev_date} ka close {inr(pc)} touch hona (NDOG gap fill) "
+                f"{'Small' if size == 'small' else 'Big'} gap: {prev_date} ka official close {inr(pc)} touch hona (NDOG gap fill) "
                 f"{'aksar hota hai' if b['fill'] >= 50 else 'kam hota hai'} (~{b['fill']}% din, history)."
             )
             lines.append(
@@ -180,8 +180,8 @@ def main():
     if loc != "inside":
         o = (st.get("outside") or {}).get("above high" if loc == "above" else "below low") or {}
         stay = 100 - o["back_inside"] if o.get("back_inside") is not None else None
-        lvl_name = f"pichhla high {inr(ph)}" if loc == "above" else f"pichhla low {inr(pl)}"
-        lines.append(f"Open {prev_date} ki range ke {'upar' if loc == 'above' else 'neeche'} hai ({lvl_name}).")
+        lvl_name = f"pichhla official high {inr(ph)}" if loc == "above" else f"pichhla official low {inr(pl)}"
+        lines.append(f"Open {prev_date} ki official range ke {'upar' if loc == 'above' else 'neeche'} hai ({lvl_name}).")
         lines.append(
             f"History mein ~{stay}% din price bahar hi tikta hai (context)."
             if stay else "History mein price aksar bahar tikta hai (context)."

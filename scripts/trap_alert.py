@@ -63,19 +63,19 @@ def phase_line(d, S):
     k, up = d.get("kind"), d.get("side") == "PDH"
     if k == "rejection":
         return (
-            f"🪤 Trap: first hour mein price pichhle session ke {'high' if up else 'low'} {inr(d.get('level'))} ke {'upar' if up else 'neeche'} gaya, phir wapas range ke andar aa gaya.\n"
+            f"🪤 Trap: first hour mein price pichhle official session ke {'high' if up else 'low'} {inr(d.get('level'))} ke {'upar' if up else 'neeche'} gaya, phir wapas range ke andar aa gaya.\n"
             f"📚 History (Proven): aise din {S.get('daily_rej', '71%')} baar close range ke andar hua, vs {S.get('daily_brk', '26%')} jab break tika raha. Ye close ki jagah hai, trade result nahi."
         )
     if k == "held":
         return (
-            f"🚀 Breakout: first hour mein price pichhle session ke {'high' if up else 'low'} {inr(d.get('level'))} ke {'upar' if up else 'neeche'} gaya aur bahar tika raha.\n"
+            f"🚀 Breakout: first hour mein price pichhle official session ke {'high' if up else 'low'} {inr(d.get('level'))} ke {'upar' if up else 'neeche'} gaya aur bahar tika raha.\n"
             f"📚 History (Proven): aise din sirf {S.get('daily_brk', '26%')} baar close wapas range ke andar hua, vs {S.get('daily_rej', '71%')} trap dinon mein."
         )
     if k == "both":
-        return "↔️ Dono side sweep: first hour mein pichhle session ke high aur low dono taraf liquidity sweep hui."
+        return "↔️ Dono side sweep: first hour mein pichhle official session ke high aur low dono taraf liquidity sweep hui."
     if k == "inside":
         return (
-            f"📦 Range ke andar: first hour (09:15–10:15) pichhle session ki range "
+            f"📦 Range ke andar: first hour (09:15–10:15) pichhle official session ki range "
             f"(low {inr(d.get('pdl'))} · high {inr(d.get('pdh'))}) ke andar hi raha."
         )
     return "First hour (09:15–10:15) abhi complete nahi hua."
@@ -87,9 +87,9 @@ def gap_line(d, S, key):
     gs = (S.get("gaps") or {}).get(key) or {}
     g_pts = f"{'+' if d['gap'] > 0 else '-'}{inr(abs(d['gap']))} pts"
     if d.get("gap_filled"):
-        return f"Opening gap {g_pts} bhar gaya ✓ (price pichhle close {inr(d['prev_close'])} tak wapas aaya)"
+        return f"Opening gap {g_pts} bhar gaya ✓ (price pichhle official close {inr(d['prev_close'])} tak wapas aaya)"
     extra = f"\n📚 History (chhota real edge — Proven): {gs['fill']}% din same day touch hota hai vs {gs['control']}% normal." if gs else ""
-    return f"Opening gap {g_pts} abhi bharna baaki (pichhla close {inr(d['prev_close'])})" + extra
+    return f"Opening gap {g_pts} abhi bharna baaki (pichhla official close {inr(d['prev_close'])})" + extra
 
 
 
@@ -121,7 +121,7 @@ def main():
     if cl.get("head_hi"):
         if cl.get("state") == "wait":
             fh_loc = "andar raha" if d.get("kind") == "inside" else "bahar gaya"
-            L.insert(1, f"🧭 First hour (09:15–10:15): range {inr(d.get('fh_low'))} – {inr(d.get('fh_high'))} (pichhle session {inr(d.get('pdl'))} – {inr(d.get('pdh'))} ke {fh_loc})")
+            L.insert(1, f"🧭 First hour (09:15–10:15): range {inr(d.get('fh_low'))} – {inr(d.get('fh_high'))} (pichhle official session {inr(d.get('pdl'))} – {inr(d.get('pdh'))} ke {fh_loc})")
         else:
             L.insert(1, f"🧭 <b>{cl['head_hi']}</b> — {cl.get('why_hi', '')}")
     L += ["", phase_line(d, S)]
