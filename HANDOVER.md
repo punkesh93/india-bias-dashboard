@@ -290,3 +290,4 @@ Limits: Groq free tier ≈ 3–5 active users; Kotak data is a personal API (kee
   - `simple.js` line 144 (`"Aaj ka 70% range: ..."`)
   - `scripts/direction.py` line 222 (CLI print `"Next session 70% range"`)
 - **Yahoo daily-high discrepancy (`07 Dec 2026`)**: Yahoo Finance `^BSESN` daily bar on `2026-12-07` reported `High = 84,505.04` vs TradingView `84,278.77`. Across the last `66` trading days in `data/intraday_hist/SENSEX_15m.csv` vs `data/prices.json`, `25` of `66` days differ by `> 0.1%` between Yahoo daily and 15-min max/min.
+- **Data-quality status**: Proven results were computed on Yahoo data; data-quality re-check in progress (25/66 recent days show daily vs 15m differences > 0.1%).

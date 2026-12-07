@@ -219,7 +219,7 @@ def main():
         print(f"{key:9} daily: {(p['daily'] or {}).get('title', '-')}  |  weekly: {(p['weekly'] or {}).get('title', '-')}")
     t = out["today"]
     print(f"Sensex today ({t.get('date')}, {t['phase']}): {t.get('label', '-')} -> {t.get('bias', '-')}")
-    print(f"Next session 70% range: low > {out['next']['low70']:,}  high < {out['next']['high70']:,}")
+    print(f"Next session range estimate (close ~65% inside; whole day ~40%): low > {out['next']['low70']:,}  high < {out['next']['high70']:,}")
 
 
 if __name__ == "__main__":

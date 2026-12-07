@@ -99,8 +99,8 @@
     const gs = (s.gaps || {})[key];
     const gap = d.gap_adr >= 0.2 ? `Gap ${d.gap > 0 ? "up" : "down"} ${num(Math.abs(d.gap))} · ${d.gap_filled ? "filled ✓" : gs ? gs.fill + "% din fill" : "open"}` : "";
     const dt = D.dir && D.dir.today, nx = D.dir && D.dir.next;
-    const range = key === "SENSEX" && dt && dt.phase === "after-first-hour" && dt.lo70 ? [num(dt.lo70) + " – " + num(dt.hi70), "baaki din (70%)"]
-      : key === "SENSEX" && nx ? [num(nx.low70) + " – " + num(nx.high70), "next session (70%)"]
+    const range = key === "SENSEX" && dt && dt.phase === "after-first-hour" && dt.lo70 ? [num(dt.lo70) + " – " + num(dt.hi70), "baaki din ka andaza (close ~65% inside)"]
+      : key === "SENSEX" && nx ? [num(nx.low70) + " – " + num(nx.high70), "next session andaza (close ~65%; poora din ~40%)"]
       : ["±" + (F.adr_pct || "–") + "%", "typical daily move"];
     const view = (I.watch_hi || []).find((x) => /View change|daily close/.test(x)) || "";
     return `<div class="zen">
@@ -140,8 +140,8 @@
     const wl = key === "SENSEX" && D.dir && D.dir.watch && t && t.phase !== "pre-open"
       ? D.dir.watch.map((w) => `<p class="hint">👀 <b>Watch (proven nahi):</b> ${esc(w.title_hi)} → historically ${w.hist_pct}% din ${w.dir === "DOWN" ? "neeche" : "upar"} close (${w.hist_n} din)</p>`).join("") : "";
     const bias = key === "SENSEX" && t && t.phase !== "pre-open" && t.bias_hi
-      ? `<p class="body"><b>Bias (10:15 ke baad):</b> ${esc(t.bias_hi)} — pichhle ${t.n} aise dinon mein ${t.p_up}% din upar close. Range (70%): ${num(t.lo70)} – ${num(t.hi70)}.</p>`
-      : key === "SENSEX" && D.dir && D.dir.next ? `<p class="body"><b>Aaj ka 70% range:</b> ${num(D.dir.next.low70)} – ${num(D.dir.next.high70)}. Direction 10:15 ke baad.</p>` : "";
+      ? `<p class="body"><b>Bias (10:15 ke baad):</b> ${esc(t.bias_hi)} — pichhle ${t.n} aise dinon mein ${t.p_up}% din upar close. Baaki din ka andaza: ${num(t.lo70)} – ${num(t.hi70)} (estimate: close ~65% inside).</p>`
+      : key === "SENSEX" && D.dir && D.dir.next ? `<p class="body"><b>Aaj ka andaza:</b> ${num(D.dir.next.low70)} – ${num(D.dir.next.high70)} (estimate: close ~65% inside; whole day ~40%). Direction proven nahi.</p>` : "";
     return `<div class="s-card hero2 flat"><div class="s-h"><span class="pulse flat"></span>${esc(NAME[key])} · Market phase</div>
       <div class="price-row"><span class="px">${num(px.close, 2)}</span>
         ${px.chg != null ? `<span class="chg ${px.chg >= 0 ? "up" : "down"}">${pct(px.chg)}</span>` : ""}
