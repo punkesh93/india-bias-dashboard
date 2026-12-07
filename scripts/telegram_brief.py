@@ -52,26 +52,31 @@ def _send_raw(text):
     return bool(res.get("ok"))
 
 
+def _d(s):
+    try:
+        return datetime.strptime(str(s)[:10], "%Y-%m-%d").strftime("%d %b")
+    except Exception:
+        return str(s or "")
+
+
 def phase_line(d, S):
     k, up = d.get("kind"), d.get("side") == "PDH"
-    lvl_tag = f"pichhla high (PDH) {inr(d.get('level'))}" if up else f"pichhla low (PDL) {inr(d.get('level'))}"
-    liq_tag = "liquidity above highs" if up else "liquidity below lows"
     if k == "rejection":
         return (
-            f"🪤 Trap (fake move {'↑' if up else '↓'}) — {lvl_tag} ke paas {liq_tag} sweep hua, phir price wapas range mein aa gaya.\n"
-            f"History ({S.get('daily_rej', '71%')} din): price range ke andar close hota hai — ye close location hai, trade win rate nahi (Proven)."
+            f"🪤 Trap: first hour mein price pichhle session ke {'high' if up else 'low'} {inr(d.get('level'))} ke {'upar' if up else 'neeche'} gaya, phir wapas range ke andar aa gaya.\n"
+            f"📚 History (Proven): aise din {S.get('daily_rej', '71%')} baar close range ke andar hua, vs {S.get('daily_brk', '26%')} jab break tika raha. Ye close ki jagah hai, trade result nahi."
         )
     if k == "held":
         return (
-            f"🚀 Real move {'↑' if up else '↓'} — {lvl_tag} toot ke price bahar hold kar raha hai.\n"
-            f"History ({S.get('daily_brk', '26%')} din): sirf itne din wapas range mein close hote hain, baaki bahar tikte hain (Proven)."
+            f"🚀 Breakout: first hour mein price pichhle session ke {'high' if up else 'low'} {inr(d.get('level'))} ke {'upar' if up else 'neeche'} gaya aur bahar tika raha.\n"
+            f"📚 History (Proven): aise din sirf {S.get('daily_brk', '26%')} baar close wapas range ke andar hua, vs {S.get('daily_rej', '71%')} trap dinon mein."
         )
     if k == "both":
-        return "↔️ Dono side sweep (liquidity above highs aur below lows dono li gayi) — volatile din (context)."
+        return "↔️ Dono side sweep: first hour mein pichhle session ke high aur low dono taraf liquidity sweep hui."
     if k == "inside":
         return (
-            f"📦 Range day — first hour (09:15–10:15) pichhle session ki range "
-            f"(low {inr(d.get('pdl'))} · high {inr(d.get('pdh'))}) ke andar hi raha (context)."
+            f"📦 Range ke andar: first hour (09:15–10:15) pichhle session ki range "
+            f"(low {inr(d.get('pdl'))} · high {inr(d.get('pdh'))}) ke andar hi raha."
         )
     return "First hour (09:15–10:15) abhi complete nahi hua."
 
@@ -81,11 +86,10 @@ def gap_line(d, S, key):
         return None
     gs = (S.get("gaps") or {}).get(key) or {}
     g_pts = f"{'+' if d['gap'] > 0 else '-'}{inr(abs(d['gap']))} pts"
-    head = f"NDOG (aaj ka opening gap) {g_pts} — pichhla close {inr(d['prev_close'])}"
     if d.get("gap_filled"):
-        return head + " aaj touch ho chuka ✓ (chhota real edge — Proven)"
-    extra = f"\nHistory: {gs['fill']}% din same day touch hota hai vs {gs['control']}% normal (chhota real edge — Proven)." if gs else ""
-    return head + " abhi fill nahi hua." + extra
+        return f"Opening gap {g_pts} bhar gaya ✓ (price pichhle close {inr(d['prev_close'])} tak wapas aaya)"
+    extra = f"\n📚 History (chhota real edge — Proven): {gs['fill']}% din same day touch hota hai vs {gs['control']}% normal." if gs else ""
+    return f"Opening gap {g_pts} abhi bharna baaki (pichhla close {inr(d['prev_close'])})" + extra
 
 
 
@@ -106,17 +110,17 @@ def main():
         print(f"Evening brief for {dkey} already sent - nothing sent.")
         return
     c, chg = px(prices, "SENSEX")
-    L = [f"🌙 <b>Sensex ({dkey})</b> {inr(c)} ({chg:+.2f}%)" if c else f"🌙 <b>Sensex ({dkey})</b>"]
+    L = [f"🌙 <b>Sensex ({_d(dkey)})</b> {inr(c)} ({chg:+.2f}%)" if c else f"🌙 <b>Sensex ({_d(dkey)})</b>"]
     cl = st.get("clarity") or {}
     if cl.get("head_hi") and cl.get("state") != "wait":
-        L.append(f"🧭 <b>{cl['head_hi']}</b> — {cl.get('why_hi', '')} (context)")
+        L.append(f"🧭 <b>{cl['head_hi']}</b> — {cl.get('why_hi', '')}")
     if st.get("verdict_hi"):
-        L.append(f"Bada trend: {st['verdict_hi']} (context)")
+        L.append(f"Bada trend: {st['verdict_hi']}")
     L.append("")
     nx = Dj.get("next") or {}
     if nx.get("high70"):
-        asof_lbl = f", as of {nx.get('asof')}" if nx.get("asof") else ""
-        L.append(f"Next session ki expected range (70% chance{asof_lbl}): {inr(nx['low70'])} – {inr(nx['high70'])} (Proven)")
+        asof_lbl = f", as of {_d(nx.get('asof'))}" if nx.get("asof") else ""
+        L.append(f"Next session ki range (70% estimate{asof_lbl}): {inr(nx['low70'])} – {inr(nx['high70'])}")
     F = K.get("focus") or {}
     a, b = (F.get("above") or [None])[0], (F.get("below") or [None])[0]
     lv = [x for x in (f"↑ {inr(a['price'])} (liquidity above highs)" if a else "", f"↓ {inr(b['price'])} (liquidity below lows)" if b else "") if x]
@@ -124,30 +128,29 @@ def main():
         L.append("Key levels: " + " · ".join(lv))
     view = next((w for w in st.get("watch_hi", []) if "View change" in w or "daily close" in w), None)
     if view:
-        L.append(f"{view} (context)")
+        L.append(view)
     w = K.get("weekly") or {}
-    wk_lbl = f" ({w.get('week_start')})" if w.get("week_start") else ""
+    wk_lbl = f" ({_d(w.get('week_start'))})" if w.get("week_start") else ""
     if w.get("kind") == "rejection":
+        side_w = "high" if w.get("side") == "PWH" else "low"
         L.append(
-            f"Week{wk_lbl}: Trap (fake move {'↑' if w.get('side') == 'PWH' else '↓'}) — "
-            f"pichhle week ka {'high' if w.get('side') == 'PWH' else 'low'} {inr(w.get('level'))} sweep, "
-            f"price range ke {'andar' if w.get('back_inside') else 'bahar'} "
-            f"({S.get('weekly_rej', '61%')} weeks andar close since 2008 — close location, win rate nahi, Proven)."
+            f"Week{wk_lbl}: pichhle week ka {side_w} {inr(w.get('level'))} sweep hua, "
+            f"phir price range ke {'andar wapas aaya (trap)' if w.get('back_inside') else 'bahar hi raha'}"
         )
     elif w.get("kind") == "held":
-        L.append(
-            f"Week{wk_lbl}: Real move {'↑' if w.get('side') == 'PWH' else '↓'} — "
-            f"pichhle week ka {'high' if w.get('side') == 'PWH' else 'low'} {inr(w.get('level'))} toot ke hold (Proven)."
-        )
-    L.append("First hour (09:15–10:15): 78% dinon mein din ka high ya low isi ghante mein banta hai (Proven); direction abhi proven nahi.")
+        side_w = "high" if w.get("side") == "PWH" else "low"
+        dir_w = "upar" if w.get("side") == "PWH" else "neeche"
+        L.append(f"Week{wk_lbl}: pichhle week ka {side_w} {inr(w.get('level'))} toota aur price {dir_w} tika hua hai (trap nahi)")
     wl = {k: v for k, v in (Dj.get("watch_live") or {}).items() if v.get("n")}
     if wl:
-        L.append("👀 Watch record (live, proven nahi): " + " · ".join(f"{k.replace('w_', '')} {v['hit']}/{v['n']}" for k, v in wl.items()))
+        L.append("👀 Watch record (live record, proven nahi):")
+        for k, v in wl.items():
+            L.append(f"• {k.replace('w_', '')}: {v['n']} baar aaya, {v['hit']} baar sahi")
     L.append("")
     for key in ("NIFTY", "BANKNIFTY"):
         c2, chg2 = px(prices, key)
         if c2:
-            L.append(f"{NAMES[key]} {inr(c2)} ({chg2:+.2f}%) · {(N.get(key) or {}).get('verdict_hi', '')} (context)")
+            L.append(f"{NAMES[key]} {inr(c2)} ({chg2:+.2f}%) · {(N.get(key) or {}).get('verdict_hi', '')}")
     items = sorted(sorted((load("news.json", {}) or {}).get("items", []), key=lambda x: x.get("time") or "", reverse=True), key=lambda x: -x.get("w", 0))
     if items and items[0].get("w", 0) >= 3:
         L += ["", f'📰 <a href="{items[0]["link"]}">{html.escape(items[0]["title"])}</a>']

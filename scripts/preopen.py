@@ -33,6 +33,13 @@ def _us_overnight():
     return out
 
 
+def _d(s):
+    try:
+        return datetime.strptime(str(s)[:10], "%Y-%m-%d").strftime("%d %b")
+    except Exception:
+        return str(s or "")
+
+
 def _us_lines(us):
     lines = []
     parts = []
@@ -44,13 +51,13 @@ def _us_lines(us):
     if "vix" in us:
         parts.append(f"VIX {us['vix']['last']:.1f} ({us['vix']['chg'] * 100:+.0f}%)")
     if parts:
-        d_lbl = f" ({us_date})" if us_date else ""
+        d_lbl = f" ({_d(us_date)})" if us_date else ""
         lines.append(f"🇺🇸 US close{d_lbl}: " + " · ".join(parts))
-        lines.append("Opening gap ka context milta hai; open ke baad ki direction proven nahi.")
+        lines.append("Isse aaj ka opening gap samajh aata hai — open ke baad ki direction nahi.")
     if "vix" in us and us["vix"]["chg"] > VIX_SPIKE:
         lines.append(f"⚠️ US VIX (volatility index) {us['vix']['chg'] * 100:+.0f}% badha (context).")
         lines.append("Aise dinon mein Sensex ki range normal se ~+25% badi hoti hai (context).")
-        lines.append("~36% din trend day hote hain vs ~26% normal; upar ya neeche ki direction proven nahi.")
+        lines.append("~36% din trend day hote hain vs ~26% normal (context); direction proven nahi.")
     return lines
 
 
@@ -164,7 +171,7 @@ def main():
         if b:
             lines.append(
                 f"{'Small' if size == 'small' else 'Big'} gap: {prev_date} ka close {inr(pc)} touch hona (NDOG gap fill) "
-                f"{'aksar hota hai' if b['fill'] >= 50 else 'kam hota hai'} (~{b['fill']}% din, history — chhota real edge)."
+                f"{'aksar hota hai' if b['fill'] >= 50 else 'kam hota hai'} (~{b['fill']}% din, history)."
             )
             lines.append(
                 f"History mein ~{b['kept_gap_side']}% din {prev_date} ke close ke {word} hi close hote hain (context)."
@@ -178,7 +185,7 @@ def main():
             f"History mein ~{stay}% din price bahar hi tikta hai (context)."
             if stay else "History mein price aksar bahar tikta hai (context)."
         )
-    lines.append("First hour (09:15–10:15) mein 78% dinon ka high ya low banta hai — Proven.")
+    lines.append("First hour (09:15–10:15): 78% dinon mein din ka high ya low banta hai vs ~27% random (Proven).")
     lines.append("Open ke baad ki direction gap se proven nahi.")
 
     out = {"generated": now_ist(), "date": today, "source": src, "gift_nifty": round(float(g[0]), 1), "ref": round(ref, 1),
