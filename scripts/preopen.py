@@ -45,13 +45,12 @@ def _us_lines(us):
         parts.append(f"VIX {us['vix']['last']:.1f} ({us['vix']['chg'] * 100:+.0f}%)")
     if parts:
         d_lbl = f" ({us_date})" if us_date else ""
-        lines.append(f"🇺🇸 US close{d_lbl} [context]: " + " · ".join(parts))
-        lines.append("Isse sirf opening gap ka idea milta hai — open ke baad ki direction proven nahi.")
+        lines.append(f"🇺🇸 US close{d_lbl}: " + " · ".join(parts))
+        lines.append("Opening gap ka context milta hai; open ke baad ki direction proven nahi.")
     if "vix" in us and us["vix"]["chg"] > VIX_SPIKE:
-        lines.append(f"⚠️ US VIX (volatility index) {us['vix']['chg'] * 100:+.0f}% badha [context].")
-        lines.append("Aise dinon mein Sensex ki range (high-low) normal se ~25% badi hoti hai.")
-        lines.append("100 mein se ~36 din trend day (ek hi side move) hote hain (normal: ~26).")
-        lines.append("Par upar ya neeche ki direction ye nahi batata (proven nahi).")
+        lines.append(f"⚠️ US VIX (volatility index) {us['vix']['chg'] * 100:+.0f}% badha (context).")
+        lines.append("Aise dinon mein Sensex ki range normal se ~+25% badi hoti hai (context).")
+        lines.append("~36% din trend day hote hain vs ~26% normal; upar ya neeche ki direction proven nahi.")
     return lines
 
 
@@ -154,30 +153,33 @@ def main():
     word = "upar" if gap > 0 else "neeche"
     prev_date = f"{S.index[-1]:%d %b}"
     if size == "flat":
-        head = f"Flat open (~{gap:+,.0f}) — Sensex ~{inr(est)} [context]"
+        head = f"Flat open (~{gap:+,.0f} pts) — Sensex ~{inr(est)}"
         lines = [
-            f"Gap (aaj ka expected open vs {prev_date} close) chhota hai.",
-            f"Previous day ({prev_date}) ki range (PDL {inr(pl)} – PDH {inr(ph)}, yani low–high) hi main reference hai [context].",
+            f"Gap (expected open vs {prev_date} close) chhota hai.",
+            f"Pichhla session ({prev_date}): low {inr(pl)} · high {inr(ph)}.",
         ]
     else:
-        head = f"Gap {side} ~{gap:+,.0f} ({size}) — Sensex open ~{inr(est)} [context]"
+        head = f"Gap {side} ~{gap:+,.0f} pts ({size}) — Sensex open ~{inr(est)}"
         lines = []
         if b:
             lines.append(
                 f"{'Small' if size == 'small' else 'Big'} gap: {prev_date} ka close {inr(pc)} touch hona (NDOG gap fill) "
-                f"{'aksar hota hai' if b['fill'] >= 50 else 'kam hota hai'} (~{b['fill']}% din, history) [Proven]."
+                f"{'aksar hota hai' if b['fill'] >= 50 else 'kam hota hai'} (~{b['fill']}% din, history — chhota real edge)."
             )
             lines.append(
-                f"Aise ~{b['kept_gap_side']}% din {prev_date} ke close ke {word} hi close hote hain (history) [context]."
+                f"History mein ~{b['kept_gap_side']}% din {prev_date} ke close ke {word} hi close hote hain (context)."
             )
     if loc != "inside":
         o = (st.get("outside") or {}).get("above high" if loc == "above" else "below low") or {}
         stay = 100 - o["back_inside"] if o.get("back_inside") is not None else None
-        lvl_name = f"PDH {inr(ph)}" if loc == "above" else f"PDL {inr(pl)}"
+        lvl_name = f"pichhla high {inr(ph)}" if loc == "above" else f"pichhla low {inr(pl)}"
         lines.append(f"Open {prev_date} ki range ke {'upar' if loc == 'above' else 'neeche'} hai ({lvl_name}).")
-        lines.append(f"History mein ~{stay}% din price bahar hi tikta hai [context]." if stay else "History mein price aksar bahar tikta hai [context].")
-    lines.append("Open ke baad ki direction abhi clear nahi — gap se direction proven nahi.")
-    lines.append("First hour (09:15–10:15) complete hone ke baad hi direction dekho.")
+        lines.append(
+            f"History mein ~{stay}% din price bahar hi tikta hai (context)."
+            if stay else "History mein price aksar bahar tikta hai (context)."
+        )
+    lines.append("First hour (09:15–10:15) mein 78% dinon ka high ya low banta hai — Proven.")
+    lines.append("Open ke baad ki direction gap se proven nahi.")
 
     out = {"generated": now_ist(), "date": today, "source": src, "gift_nifty": round(float(g[0]), 1), "ref": round(ref, 1),
            "gap_pct": round(gp * 100, 2), "sensex_gap": round(gap), "est_open": round(est), "prev_close": round(pc, 2),
@@ -197,7 +199,7 @@ def main():
             return
     L = [f"🌅 <b>Pre-open · Sensex</b> · {now:%d %b}", f"<b>{head}</b>", "", "Matlab:"] + [f"• {x}" for x in lines]
     if gs:
-        L.append(f"GIFT Sensex: {inr(gs[1][0])} [context]")
+        L.append(f"GIFT Sensex: {inr(gs[1][0])}")
     L += ["", f'<a href="{SITE}">Full map</a> · <i>education only, not advice</i>']
     if send("\n".join(L)):
         state["preopen"] = today
