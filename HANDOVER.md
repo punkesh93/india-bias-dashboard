@@ -277,32 +277,3 @@ Limits: Groq free tier ≈ 3–5 active users; Kotak data is a personal API (kee
 /setup?key=… now sets webhook with allowed_updates [message, callback_query] AND setMyCommands. Re-run after deploy or bot-token change. /test adds 6b_alerts_today, 7_users, 8b_updates.
 
 ### KV budget (free 1,000 writes/day): ~380 live + ~52 chain logs + alerts + chat/ITM context. Watch if many users.
-
----
-
-## Update — 06 Dec 2026 (Team setup + Role F Compliance & Market)
-
-### Team rules added
-- **Role B + C agreement loop**: After `setup_<n>.md` is written, C runs the detector on 50 past days not discussed with the owner; owner marks the same days blind; B asks follow-ups on every disagreement and revises rules; repeat on a fresh 50 days until agreement >= 90%. No backtest verdict before that. Each round recorded in `team/playbook/LOG.md`.
-- **Decision-model policy**: Typed decision models (TypeSafe Jev, OpenRouter Decisions) may be used for news ranking, message intent routing, and assisting screenshot reading. They are NOT used for setup detection or trade decisions. Any use as a signal filter must pass the Proven gate on a frozen model version first.
-- **Reliability goals**: Never target a 100% win rate and never tune to remove losing trades. Goals: no trade outside written rules, no breach of daily loss cap, every signal logged before its outcome.
-
-### Role F (Compliance & Market) — first deliverable
-- Saved [team/compliance/compliance_and_market.md](team/compliance/compliance_and_market.md) and [team/compliance/LOG.md](team/compliance/LOG.md).
-- **Fastest legal route**: Tech/SaaS partnership with an existing SEBI-registered RA (~2–6 weeks, ₹1,51,000/yr/family fee cap) vs own Individual SEBI RA (~4–5 months, ~₹16,500 fees + ₹1,00,000 RAASB deposit for ≤150 clients). Automated/semi-automated algos fall under SEBI Circular `SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/0000013` (Apr 1, 2026: broker empanelment, Algo-ID, daily 2FA, Static IP; black-box algos also require SEBI RA).
-- **Social media & data**: SEBI RA Ad Code + SEBI PaRRVA (May 4, 2026) bar self-computed win rates, paper/simulated logs, and profit screenshots from promotional use. `yfinance`, NSE scraping, and Kotak Neo personal API cannot be redistributed in a paid/multi-user product (need TrueData/vendor redistribution or user-own-broker OAuth).
-- **Market & price test**: ~79–87.5 lakh active retail F&O traders in FY26 (87.7% loss-makers). Proposed ₹5,000 seed price test plan (lawyer pre-check → Free EOD → ₹499/mo Pro / ₹1,999 3-mo Founding Cohort, 14-day refund guardrail).
-- **Lawyer confirmation**: 6 Market Pulse grey areas flagged (Proven live vs EOD, Watch signals, `/itm` reference target + "Calculator top", `trap_log`/`bias_log` under PaRRVA, free `/adduser`, and public GitHub Pages data redistribution).
-
----
-
-## Update — 06 Dec 2026 (Role A Journal Analysis)
-
-- Saved [team/journal/analyze_journal.py](team/journal/analyze_journal.py), [team/journal/trades_clean.csv](team/journal/trades_clean.csv) (99 anonymized round-trip trades), [team/journal/journal_report.md](team/journal/journal_report.md), and [team/journal/LOG.md](team/journal/LOG.md). All client IDs stripped; `team/journal/input/` is gitignored.
-- **Reconciliation**: Aug–Dec 2026 (`n = 76` round trips, 37 symbols) matches the broker P&L statement 100% (gross `-₹11,253.75`, charges `₹5,570.02` / `₹73.29` per RT, net `-₹16,823.77`, `z = -2.29`, PROVEN). July 2026 (`n = 23`, gross `-₹3,133.00`) uses the statutory schedule (`₹1,448.31` estimated).
-- **Overall (`n = 99`, Jul–Dec 2026)**: Gross `-₹14,386.75`, Charges `₹7,018.33` (`₹70.89`/RT), **Net `-₹21,405.08`**, Win Rate `52.5%`, Avg Win `+₹420.22` vs Avg Loss `-₹920.35`, PF `0.51`, Max DD `₹27,559.93`, `z = -2.55` (both halves negative) → **PROVEN** net negative.
-- **Proven leaks**: `NIFTY` (`n = 86`, `-₹25,809.53`, `z = -3.23`), `2+ entries/strike/day` (`n = 50`, `-₹13,798.13`, `z = -2.28`), `4–7 DTE` (`n = 50`, `-₹13,286.24`, `z = -2.63`, exploratory), `PE` (`n = 44`, `-₹14,421.30`, `z = -2.45`, likely market-direction effect), and `Trade 4+ of the day` (`n = 41`, `-₹10,812.14`, `z = -2.27`).
-- **Pre-specified rules (each alone)**: Max 3 trades/day (`n = 58`, `-₹10,592.94`, `proven nahi`), Stop after `-₹2,000` daily net loss (`n = 75`, `-₹20,448.88`, `PROVEN` loss), One side per index/day (`n = 88`, `-₹20,825.81`, `PROVEN` loss), Sensex only (`n = 13`, `+₹4,404.45`, `proven nahi`; all 13 trades listed with no verdict).
-- **Exit analysis**: Losers held longer (`8.80m` mean vs `6.37m` winners); Top 5 / Top 10 net losses = `25.8%` / `42.1%` of total net loss; loss on premium paid = `9.98%` mean (`29.16%` max); win rate drops after same-day loss (`66.7%` Trade 1 → `43.9%` after prior loss).
-- **Owner approval & Rulebook v0**: Role A approved. **Rulebook v0**: max 3 trades/day (trade 4+ proven negative). Daily-loss-stop and one-side rules dropped (no effect on this data).
-- **Role B + C additions**: Capture PLANNED stop & target in index points at entry + normal exit + why median hold is ~3 min (early-exit trigger vs holding-loser trigger). Role C must report both (1) held to planned stop/target and (2) exited after 3 minutes.
