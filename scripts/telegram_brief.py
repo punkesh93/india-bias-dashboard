@@ -93,6 +93,16 @@ def gap_line(d, S, key):
 
 
 
+def trend_label(vh):
+    if not vh:
+        return ""
+    t = vh.split("—")[0].strip()
+    for base in ("Rally", "Drop", "Consolidation"):
+        if t.startswith(base):
+            return base
+    return t
+
+
 def main():
     T = (load("traps.json", {}) or {})
     I, S = T.get("instruments") or {}, T.get("stats") or {}
@@ -109,100 +119,115 @@ def main():
     if not os.environ.get("FORCE") and state.get("evening") == dkey:
         print(f"Evening brief for {dkey} already sent - nothing sent.")
         return
+
+    blocks = []
+
     c, chg = px(prices, "SENSEX")
-    L = [f"🌙 <b>Sensex ({_d(dkey)})</b> {inr(c)} ({chg:+.2f}%)" if c else f"🌙 <b>Sensex ({_d(dkey)})</b>"]
-    cl = st.get("clarity") or {}
-    if cl.get("head_hi") and cl.get("state") != "wait":
-        L.append(f"🧭 <b>{cl['head_hi']}</b> — {cl.get('why_hi', '')}")
+    blocks.append([f"🌙 <b>Sensex ({_d(dkey)})</b> {inr(c)} ({chg:+.2f}%)" if c else f"🌙 <b>Sensex ({_d(dkey)})</b>"])
+
+    rows = ((prices.get("series") or {}).get("SENSEX") or {}).get("rows", [])
+    today_row = rows[-1] if rows else {}
+    prev_row = rows[-2] if len(rows) >= 2 else {}
+    c_val = today_row.get("c")
+    h_val = today_row.get("h")
+    l_val = today_row.get("l")
+    ph = prev_row.get("h") or (K.get("daily") or {}).get("pdh")
+    pl = prev_row.get("l") or (K.get("daily") or {}).get("pdl")
+
+    aaj_lines = ["Aaj kya hua"]
+    if ph is not None and pl is not None and c_val is not None:
+        if c_val > ph:
+            aaj_lines.append(f"Close previous day ke high ({inr(ph)}) ke upar")
+            if h_val is not None:
+                aaj_lines.append(f"Day ka high: {inr(h_val)}")
+        elif c_val < pl:
+            aaj_lines.append(f"Close previous day ke low ({inr(pl)}) ke neeche")
+            if l_val is not None:
+                aaj_lines.append(f"Day ka low: {inr(l_val)}")
+        else:
+            aaj_lines.append(f"Close previous day ki range ({inr(pl)} – {inr(ph)}) ke andar")
+            if h_val is not None:
+                aaj_lines.append(f"Day ka high: {inr(h_val)}")
+    blocks.append(aaj_lines)
+
     if st.get("verdict_hi"):
-        L.append(f"Bada trend: {st['verdict_hi']}")
-    L.append("")
+        blocks.append([f"Bada trend: {trend_label(st['verdict_hi'])}"])
+
     rs = load("range_stats.json", {}) or {}
     ns = rs.get("next_session") or {}
     nc = ns.get("close_in_range_pct", 65)
     nf = ns.get("full_hl_in_range_pct", 40)
     nx = Dj.get("next") or {}
     if nx.get("high70"):
-        asof_lbl = f" (as of {_d(nx.get('asof'))})" if nx.get("asof") else ""
-        L.append(f"Next session ka andaza{asof_lbl}: {inr(nx['low70'])} – {inr(nx['high70'])} "
-                 f"(estimate: close ~{nc}% din andar; poora din andar sirf ~{nf}%)")
+        blocks.append([
+            f"Kal ka range (andaza): {inr(nx['low70'])} - {inr(nx['high70'])}",
+            f"• ~{nc}% dinon mein close is range ke andar raha",
+            f"• Poora din andar sirf ~{nf}% dinon mein raha",
+        ])
+
     F = K.get("focus") or {}
     a, b = (F.get("above") or [None])[0], (F.get("below") or [None])[0]
     lv = [x for x in (f"↑ {inr(a['price'])} (liquidity above highs)" if a else "", f"↓ {inr(b['price'])} (liquidity below lows)" if b else "") if x]
     if lv:
-        L.append("Key levels: " + " · ".join(lv))
+        blocks.append(["Key levels: " + " · ".join(lv)])
+
     view = next((w for w in st.get("watch_hi", []) if "View change" in w or "daily close" in w), None)
     if view:
-        L.append(view)
+        m = re.search(r"daily close ([\d,]+).*(?:ke )?(neeche|upar)", view)
+        if m:
+            blocks.append([f"Trend label tab badlega jab daily close {m.group(1)} ke {m.group(2)} ho."])
+        else:
+            blocks.append([view])
+
     w = K.get("weekly") or {}
     wk_lbl = f" ({_d(w.get('week_start'))})" if w.get("week_start") else ""
     if w.get("kind") == "rejection":
         side_w = "high" if w.get("side") == "PWH" else "low"
-        L.append(
+        blocks.append([
             f"Week{wk_lbl}: pichhle week ka official {side_w} {inr(w.get('level'))} sweep hua, "
             f"phir price range ke {'andar wapas aaya (trap)' if w.get('back_inside') else 'bahar hi raha'}"
-        )
+        ])
     elif w.get("kind") == "held":
         side_w = "high" if w.get("side") == "PWH" else "low"
         dir_w = "upar" if w.get("side") == "PWH" else "neeche"
-        L.append(f"Week{wk_lbl}: pichhle week ka official {side_w} {inr(w.get('level'))} toota aur price {dir_w} tika hua hai (trap nahi)")
+        blocks.append([
+            f"Week{wk_lbl}: pichhle week ka official {side_w} {inr(w.get('level'))} toota aur price {dir_w} tika hua hai (trap nahi)"
+        ])
+
     wl = {k: v for k, v in (Dj.get("watch_live") or {}).items() if v.get("n")}
     if wl:
-        L.append("👀 Watch record (live record, proven nahi):")
+        watch_lines = ["Watch record (live, proven nahi; sample abhi bahut chhota)"]
         for k, v in wl.items():
-            L.append(f"• {k.replace('w_', '')}: {v['n']} baar aaya, {v['hit']} baar sahi")
-    L.append("")
+            watch_lines.append(f"• {k.replace('w_', '')}: {v['n']} baar aaya, {v['hit']} baar sahi")
+        blocks.append(watch_lines)
+
+    idx_lines = []
     for key in ("NIFTY", "BANKNIFTY"):
         c2, chg2 = px(prices, key)
         if c2:
-            L.append(f"{NAMES[key]} {inr(c2)} ({chg2:+.2f}%) · {(N.get(key) or {}).get('verdict_hi', '')}")
+            idx_lines.append(f"{NAMES[key]} {inr(c2)} ({chg2:+.2f}%)")
+    if idx_lines:
+        blocks.append(idx_lines)
+
+    blocks.append(["Agla update: 10:15 ke baad"])
+
     items = sorted(sorted((load("news.json", {}) or {}).get("items", []), key=lambda x: x.get("time") or "", reverse=True), key=lambda x: -x.get("w", 0))
     if items and items[0].get("w", 0) >= 3:
-        L += ["", f'📰 <a href="{items[0]["link"]}">{html.escape(items[0]["title"])}</a>']
-    L += ["", f'<a href="{SITE}">Full map</a> · <i>education only, not advice</i>']
-    if send("\n".join(L)):
+        blocks.append([f'📰 <a href="{items[0]["link"]}">{html.escape(items[0]["title"])}</a>'])
+
+    blocks.append([f'<a href="{SITE}">Full map</a> · <i>education only, not advice</i>'])
+
+    message = "\n\n".join("\n".join(b) for b in blocks if b)
+    if send(message):
         state["evening"] = dkey
         save("alert_state.json", state)
 
 
 
-# ---- wording helpers (Yesterday / Tomorrow + today's result per index) ----
-def _day_word(sym):
-    try:
-        import yfinance as yf
-        d = yf.download(sym, period="10d", interval="1d", progress=False, auto_adjust=False)
-        if hasattr(d.columns, "levels"):
-            d.columns = d.columns.get_level_values(0)
-        d = d.dropna()
-        if len(d) < 2:
-            return ""
-        c = float(d["Close"].iloc[-1]); ph = float(d["High"].iloc[-2]); pl = float(d["Low"].iloc[-2])
-        return "UP day" if c > ph else ("DOWN day" if c < pl else "Range day")
-    except Exception as e:
-        print("day word failed for", sym, e)
-        return ""
-
+# ---- wording helpers ----
 def _relabel(text):
-    import re as _re
-    fixes = [
-        (r"\b[Kk]al ki range\b", "previous day ki range"),
-        (r"\bKal ka range\b", "Next session ki range"),
-        (r"\bkal ka range\b", "next session ki range"),
-        (r"\bKal ka direction\b", "Next session ka direction"),
-        (r"\bkal ka direction\b", "next session ka direction"),
-    ]
-    for p, r in fixes:
-        text = _re.sub(p, r, text)
-    syms = {"Nifty 50": "^NSEI", "Bank Nifty": "^NSEBANK"}
-    out = []
-    for line in text.split("\n"):
-        m = _re.match(r"^(Nifty 50|Bank Nifty)( [\d,\.]+ \([^)]*\)) · (?!Aaj:)(.+)$", line)
-        if m:
-            w = _day_word(syms[m.group(1)])
-            if w:
-                line = f"{m.group(1)}{m.group(2)} · Aaj: {w} · Trend: {m.group(3)}"
-        out.append(line)
-    return "\n".join(out)
+    text = re.sub(r"\b(?:Next session|Tomorrow) ka direction 10:15 ke baad(?: clear hoga)?\.?\s*", "", text)
+    return text
 
 def _polish_text(text):
     try:

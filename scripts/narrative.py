@@ -139,11 +139,11 @@ def clarity(T, df=None, key="SENSEX"):
         return {"state": "wait", "head": "Direction: after 10:15", "why": "Watch the first hour (09:15–10:15) first." + te,
                 "head_hi": "Direction: 10:15 ke baad", "why_hi": "Pehla ghanta (9:15–10:15) dekhne ke baad pata chalega." + th}
     if k == "held" and sd == "PDH":
-        return {"state": "up", "head": "Clear direction: UP", "why": "Yesterday's high broke and is holding.",
-                "head_hi": "Clear direction: UP", "why_hi": "Previous day ka high toot ke tika hai."}
+        return {"state": "up", "head": "Previous day high broken", "why": "Yesterday's high broke and is holding.",
+                "head_hi": "Previous day ka high toota", "why_hi": "Price uske upar hold kar raha hai."}
     if k == "held" and sd == "PDL":
-        return {"state": "down", "head": "Clear direction: DOWN", "why": "Yesterday's low broke and is holding.",
-                "head_hi": "Clear direction: DOWN", "why_hi": "Previous day ka low toot ke tika hai."}
+        return {"state": "down", "head": "Previous day low broken", "why": "Yesterday's low broke and is holding.",
+                "head_hi": "Previous day ka low toota", "why_hi": "Price uske neeche hold kar raha hai."}
     if k == "rejection":
         return {"state": "range", "head": "No clear direction", "why": "Fake move — a range day so far.",
                 "head_hi": "Clear direction nahi", "why_hi": "Fake move — abhi tak range day."}
