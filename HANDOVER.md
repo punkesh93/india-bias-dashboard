@@ -291,3 +291,12 @@ Limits: Groq free tier ≈ 3–5 active users; Kotak data is a personal API (kee
   - `scripts/direction.py` line 222 (CLI print `"Next session 70% range"`)
 - **Yahoo daily-high discrepancy (`07 Dec 2026`)**: Yahoo Finance `^BSESN` daily bar on `2026-12-07` reported `High = 84,505.04` vs TradingView `84,278.77`. Across the last `66` trading days in `data/intraday_hist/SENSEX_15m.csv` vs `data/prices.json`, `25` of `66` days differ by `> 0.1%` between Yahoo daily and 15-min max/min.
 - **Data-quality status**: Proven results were computed on Yahoo data; data-quality re-check in progress (25/66 recent days show daily vs 15m differences > 0.1%).
+
+---
+
+## Update — 08 Dec 2026: Telegram wording, flag-only H/L check, and "andaza" range labels
+
+- **Telegram messages (`scripts/preopen.py`, `scripts/trap_alert.py`, `scripts/telegram_brief.py`, `scripts/daytype.py`)**: Rewritten in plain Hinglish (one idea per bullet, signed/unit numbers, `"official"` labels on prior session high/low/close, `"Proven"` only on two-number stats, `78%` first-hour fact in `preopen` only, conditional `"Agar open ... hua"` + `context` for `62%` outside-open, `daytype` date-prefixed and skipped if not today's date).
+- **Range labels (`simple.js`, `scripts/direction.py`, `data/range_stats.json`)**: Replaced `"70%"` range labels with `"andaza"` + measured OOS coverage (`close ~65% inside; whole day ~40%`); bumped CSS/JS asset versions in `index.html` to `?v=202612072325`.
+- **Flag-only data check (`scripts/common.py` `check_latest_hl`, `preopen.py`, `traps.py`)**: Compares latest completed session's official daily High/Low vs 15-min max/min; never alters `PDH`/`PDL`, writes `hl_check` JSON and a 1-line Telegram warning if `> 0.1%`.
+- **Repo privacy**: `team/` added to `.gitignore`; all proprietary playbook/journal/backtest/compliance work lives in the private repo.
