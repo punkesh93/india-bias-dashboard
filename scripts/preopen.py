@@ -184,8 +184,8 @@ def main():
         lvl_name = f"pichhla official high {inr(ph)}" if loc == "above" else f"pichhla official low {inr(pl)}"
         lines.append(f"Agar open {prev_date} ki official range ke {'upar' if loc == 'above' else 'neeche'} hua ({lvl_name}):")
         lines.append(
-            f"History mein ~{stay}% din price bahar hi tika raha (context{f', n={n_out}' if n_out else ''}; koi comparison test nahi)."
-            if stay else "History mein price aksar bahar tika raha (context; koi comparison test nahi)."
+            f"History mein ~{stay}% din close range ke bahar hua (context{f', n={n_out}' if n_out else ''}; koi comparison test nahi)."
+            if stay else "History mein aksar close range ke bahar hua (context; koi comparison test nahi)."
         )
     lines.append("First hour (09:15–10:15): 78% dinon mein din ka high ya low banta hai vs ~27% random (Proven).")
     lines.append("Open ke baad ki direction gap se proven nahi.")
