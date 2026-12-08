@@ -180,11 +180,12 @@ def main():
     if loc != "inside":
         o = (st.get("outside") or {}).get("above high" if loc == "above" else "below low") or {}
         stay = 100 - o["back_inside"] if o.get("back_inside") is not None else None
+        n_out = o.get("n")
         lvl_name = f"pichhla official high {inr(ph)}" if loc == "above" else f"pichhla official low {inr(pl)}"
-        lines.append(f"Open {prev_date} ki official range ke {'upar' if loc == 'above' else 'neeche'} hai ({lvl_name}).")
+        lines.append(f"Agar open {prev_date} ki official range ke {'upar' if loc == 'above' else 'neeche'} hua ({lvl_name}):")
         lines.append(
-            f"History mein ~{stay}% din price bahar hi tikta hai (context)."
-            if stay else "History mein price aksar bahar tikta hai (context)."
+            f"History mein ~{stay}% din price bahar hi tika raha (context{f', n={n_out}' if n_out else ''}; koi comparison test nahi)."
+            if stay else "History mein price aksar bahar tika raha (context; koi comparison test nahi)."
         )
     lines.append("First hour (09:15–10:15): 78% dinon mein din ka high ya low banta hai vs ~27% random (Proven).")
     lines.append("Open ke baad ki direction gap se proven nahi.")
