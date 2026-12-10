@@ -68,7 +68,7 @@ def phase_line(d, S):
         )
     if k == "held":
         return (
-            f"🚀 Breakout: first hour mein price pichhle official session ke {'high' if up else 'low'} {inr(d.get('level'))} ke {'upar' if up else 'neeche'} gaya aur bahar tika raha.\n"
+            f"{'⬆️ Upar ka break' if up else '⬇️ Neeche ka break'}: first hour mein price pichhle official session ke {'high' if up else 'low'} {inr(d.get('level'))} ke {'upar' if up else 'neeche'} gaya aur bahar tika raha.\n"
             f"📚 History (Proven): aise din sirf {S.get('daily_brk', '26%')} baar close wapas range ke andar hua, vs {S.get('daily_rej', '71%')} trap dinon mein."
         )
     if k == "both":
@@ -89,7 +89,7 @@ def gap_line(d, S, key):
     if d.get("gap_filled"):
         return f"Opening gap {g_pts} bhar gaya ✓ (price pichhle official close {inr(d['prev_close'])} tak wapas aaya)"
     extra = f"\n📚 History (chhota real edge — Proven): {gs['fill']}% din same day touch hota hai vs {gs['control']}% normal." if gs else ""
-    return f"Opening gap {g_pts} abhi bharna baaki (pichhla official close {inr(d['prev_close'])})" + extra
+    return f"Opening gap {g_pts} abhi bharna baaki hai (pichhla official close {inr(d['prev_close'])})" + extra
 
 
 
@@ -148,7 +148,7 @@ def main():
             if k2 == "rejection":
                 desc2 = f"trap ({'upar' if d2.get('side') == 'PDH' else 'neeche'} ka move fake nikla)"
             elif k2 == "held":
-                desc2 = "breakout tika raha"
+                desc2 = f"{'upar' if d2.get('side') == 'PDH' else 'neeche'} ka break tika raha"
             elif k2 == "both":
                 desc2 = "dono side sweep"
             elif k2 == "inside":
