@@ -94,97 +94,12 @@ def gap_line(d, S, key):
 
 
 def main():
-    T = (load("traps.json", {}) or {})
-    I, S = T.get("instruments") or {}, T.get("stats") or {}
-    N = (load("narrative.json", {}) or {}).get("instruments") or {}
-    Dj = load("direction.json", {}) or {}
-    today = datetime.now(IST).strftime("%Y-%m-%d")
-    force = bool(os.environ.get("FORCE"))
-    d = (I.get("SENSEX") or {}).get("daily") or {}
-    state = load("alert_state.json", {}) or {}
-    hm = datetime.now(IST).strftime("%H:%M")
-    if not force:
-        if not ("10:20" <= hm <= "14:00"):
-            print(f"Outside the morning window (10:20-14:00 IST, now {hm}) - nothing sent.")
-            return
-        if state.get("morning") == today:
-            print("Morning alert already sent today - nothing sent.")
-            return
-    if (d.get("date") != today or d.get("kind") in (None, "pending")) and not force:
-        print("No completed first hour for today - nothing sent.")
-        return
-    L = [f"☀️ <b>Sensex</b> · {_d(d.get('date', today))} · 10:15"]
-    st = N.get("SENSEX") or {}
-    if st.get("verdict_hi"):
-        L.append(f"Bada trend: {st['verdict_hi']}")
-    cl = st.get("clarity") or {}
-    if cl.get("head_hi"):
-        if cl.get("state") == "wait":
-            fh_loc = "andar raha" if d.get("kind") == "inside" else "bahar gaya"
-            L.insert(1, f"🧭 First hour (09:15–10:15): range {inr(d.get('fh_low'))} – {inr(d.get('fh_high'))} (pichhle official session {inr(d.get('pdl'))} – {inr(d.get('pdh'))} ke {fh_loc})")
-        else:
-            L.insert(1, f"🧭 <b>{cl['head_hi']}</b> — {cl.get('why_hi', '')}")
-    L += ["", phase_line(d, S)]
-    hc_msg = hl_check_line(d.get("hl_check"), inr)
-    if hc_msg:
-        L.append(hc_msg)
-    g = gap_line(d, S, "SENSEX")
-    if g:
-        L.append(g)
-    rs = load("range_stats.json", {}) or {}
-    rc = (rs.get("rest_of_day") or {}).get("close_in_range_pct", 65)
-    dt = Dj.get("today") or {}
-    if dt.get("date") == d.get("date") and dt.get("bias_hi"):
-        L.append(f"Bias (direction): {dt['bias_hi']} (direction proven nahi)")
-        L.append(f"Baaki din ka andaza: {inr(dt.get('lo70'))} – {inr(dt.get('hi70'))} "
-                 f"(estimate: close ~{rc}% din is range ke andar raha; high/low aksar bahar jaata hai)")
-        for w in Dj.get("watch") or []:
-            L.append(f"👀 Watch (proven nahi): {w['title_hi']}")
-    L.append("")
-    for key in ("NIFTY", "BANKNIFTY"):
-        d2 = (I.get(key) or {}).get("daily") or {}
-        if d2:
-            k2 = d2.get("kind")
-            if k2 == "rejection":
-                desc2 = f"trap ({'upar' if d2.get('side') == 'PDH' else 'neeche'} ka move fake nikla)"
-            elif k2 == "held":
-                desc2 = f"{'upar' if d2.get('side') == 'PDH' else 'neeche'} ka break tika raha"
-            elif k2 == "both":
-                desc2 = "dono side sweep"
-            elif k2 == "inside":
-                desc2 = "range ke andar"
-            else:
-                desc2 = "—"
-            d2_dt = f" ({_d(d2['date'])})" if d2.get("date") else ""
-            L.append(f"{NAMES[key]}{d2_dt}: {desc2}")
-    L += ["", f'<a href="{SITE}">Full map</a> · <i>education only, not advice</i>']
-    if send("\n".join(L)):
-        state["morning"] = today
-        save("alert_state.json", state)
-
-
-
-def _polish_text(text):
-    try:
-        from hinglish import polish
-        return polish(text)
-    except Exception as e:
-        print("hinglish polish skipped:", e)
-        return text
-
-def _dt_add(text, mode):
-    try:
-        from daytype import add_to
-        return add_to(text, mode)
-    except Exception as e:
-        print("day-type skipped:", e)
-        return text
+    print("10:15 Telegram message disabled (handled by Worker bot).")
+    return
 
 
 def send(text, *args, **kwargs):
-    if __name__ == "__main__":
-        text = _dt_add(text, "1015")
-    return _send_raw(_polish_text(text), *args, **kwargs)
+    return _send_raw(text, *args, **kwargs)
 
 
 if __name__ == "__main__":

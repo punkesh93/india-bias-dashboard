@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Day-type warnings for Telegram (proven conditions only; numbers come from data/daytype_study.json).
+"""Day-type notes for Telegram (numbers come from data/daytype_study.json).
 flags('preopen')  -> lines for the 08:45 message (about today)
-flags('evening')  -> lines for the 20:15 message (about the next session)
-first_hour()      -> line for the 10:30 message (small first hour -> both-sides break risk)
-Wording: '100 mein se X din' + a 'Matlab:' sentence. Fixed templates, so numbers are always exact."""
+flags('evening')  -> lines for the 15:45+ message (about the next session)
+first_hour()      -> kept for data/study compatibility (10:15 Telegram is disabled)."""
 import json
 import os
 import re
@@ -15,7 +14,6 @@ import yfinance as yf
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 IST = timezone(timedelta(hours=5, minutes=30))
-HEADER = "📊 Day type (data se proven):"
 
 
 def _study():
@@ -37,43 +35,42 @@ def _n(pct):
     return str(pct).replace("%", "").strip()
 
 
-def _who(mode):
-    return "Previous day" if mode == "preopen" else "Aaj ka din"
-
-
-def _target(mode):
-    return "aaj" if mode == "preopen" else "next session mein"
+def _when(mode):
+    return "today" if mode == "preopen" else "next session"
 
 
 # ---------------- sentence templates ----------------
 def line_big(mode, r_last, rq, rs=None):
-    s = (f"• {_who(mode)} bada tha (range normal din se {r_last:.1f} guna). Aise din ke baad aane wale "
-         f"100 sessions mein se sirf ~{_n(rq['event'])} quiet hote hain (normal: ~{_n(rq['normal'])}).")
-    if rs:
-        s += (f" Dono taraf sweep wale (seek & destroy) din bhi thode zyada hote hain: "
-              f"~{_n(rs['event'])} (normal: ~{_n(rs['normal'])}).")
-    return s + f" Matlab: {_target(mode)} market shaant rehne ke chance kam hain."
+    return (
+        f"Measured: after a wide-range day ({r_last:.1f}x normal), "
+        f"{_n(rq['event'])} of 100 days are quiet; usual {_n(rq['normal'])}. "
+        f"Expect normal or wide movement {_when(mode)}."
+    )
 
 
 def line_nr7(mode, r):
-    return (f"• {_who(mode)} pichhle 7 dinon mein sabse chhota din tha (NR7). Aise din ke baad aane wale "
-            f"100 sessions mein se ~{_n(r['event'])} seek & destroy hote hain — price pehle ek taraf, phir doosri "
-            f"taraf ke stops le jaata hai (normal: ~{_n(r['normal'])}). Matlab: {_target(mode)} chop ka risk zyada hai.")
+    return (
+        f"Measured: after a narrow 7-day range (NR7), "
+        f"{_n(r['event'])} of 100 days sweep both sides; usual {_n(r['normal'])}. "
+        f"Watch for false breaks on both sides {_when(mode)}."
+    )
 
 
 def line_ivj(mode, chg, r):
-    when = "previous day" if mode == "preopen" else "aaj"
-    return (f"• India VIX {when} {chg * 100:.0f}% badha. Aise din ke baad aane wale 100 sessions mein se sirf "
-            f"~{_n(r['event'])} quiet hote hain (normal: ~{_n(r['normal'])}). "
-            f"Matlab: {_target(mode)} market shaant rehne ke chance kam hain.")
+    return (
+        f"Measured: after a {chg * 100:.0f}% India VIX jump, "
+        f"{_n(r['event'])} of 100 days are quiet; usual {_n(r['normal'])}. "
+        f"Expect wider swings than usual {_when(mode)}."
+    )
 
 
 def line_first_hour(fhr, r, dt_str=""):
     d_lbl = f"{dt_str} · " if dt_str else ""
-    return (f"📊 {d_lbl}First hour (09:15–10:15) chhota raha — range normal din ki sirf {fhr * 100:.0f}% thi. "
-            f"Aise 100 dinon mein se ~{_n(r['event'])} din baaki din mein price first hour ka high aur low dono "
-            f"tod deta hai (normal: ~{_n(r['normal'])}). Matlab: ek taraf ka breakout baad mein palat sakta hai — "
-            f"fake breakout ka risk zyada hai.")
+    return (
+        f"Measured: {d_lbl}after a small first hour ({fhr * 100:.0f}% of normal range), "
+        f"{_n(r['event'])} of 100 days break both the first-hour high and low; usual {_n(r['normal'])}. "
+        f"Watch for false breakouts later in the session."
+    )
 
 
 # ---------------- data ----------------
@@ -142,7 +139,7 @@ def flags(mode):
         r = _row(st, "iv_jump_quiet")
         if r:
             lines.append(line_ivj(mode, iv_chg, r))
-    out = [HEADER] + lines if lines else []
+    out = list(lines)
     _save({"mode": mode, "time": now.strftime("%Y-%m-%d %H:%M"), "session": str(h.index[-1].date()),
            "range_x_atr": round(r_last, 2), "nr7": nr7,
            "india_vix_chg": round(iv_chg, 4) if iv_chg is not None else None, "lines": out})
@@ -181,8 +178,17 @@ def first_hour():
     return [line_first_hour(fhr, r, now.strftime("%d %b"))]
 
 
-def insert_lines(text, extra):
+def insert_lines(text, extra, max_measured=None):
     lines = text.split("\n")
+    if max_measured is not None:
+        existing = sum(1 for ln in lines if ln.startswith("Measured:"))
+        room = max(0, max_measured - existing)
+        extra = [ln for ln in extra if not ln.startswith("Measured:")][:len(extra)]
+        extra_m = [ln for ln in extra if ln.startswith("Measured:")][:room]
+        extra_other = [ln for ln in extra if not ln.startswith("Measured:")]
+        extra = extra_other + extra_m
+        if not extra:
+            return text
     idx = next((i for i in range(len(lines) - 1, -1, -1) if "Full map" in lines[i]), None)
     if idx is None:
         return text + "\n\n" + "\n".join(extra)
@@ -192,15 +198,12 @@ def insert_lines(text, extra):
 
 
 def add_to(text, mode):
-    if not isinstance(text, str):
+    if not isinstance(text, str) or mode == "1015":
         return text
     try:
-        if mode == "1015":
-            today_lbl = datetime.now(IST).strftime("%d %b")
-            if today_lbl not in text.split("\n")[0]:
-                return text
-        extra = first_hour() if mode == "1015" else flags(mode)
+        extra = flags(mode)
     except Exception as e:
         print("day-type skipped:", e)
         return text
-    return insert_lines(text, extra) if extra else text
+    cap = 3 if mode == "preopen" else 2 if mode == "evening" else None
+    return insert_lines(text, extra, max_measured=cap) if extra else text

@@ -1,0 +1,20 @@
+[
+ {
+  "date": "2026-12-09",
+  "estimate": 84474,
+  "actual_open": 84692,
+  "error": -218
+ },
+ {
+  "date": "2026-12-10",
+  "estimate": 84063,
+  "actual_open": 84603,
+  "error": -540
+ },
+ {
+  "date": "2026-12-11",
+  "estimate": 83995,
+  "actual_open": null,
+  "error": null
+ }
+]

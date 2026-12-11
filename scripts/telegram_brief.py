@@ -1,5 +1,4 @@
-"""Evening brief, Zen style: verdict, tomorrow's range, two levels, the line that changes the view."""
-import html
+"""Evening brief (after 15:45 IST): Sensex official close, range, measured stats, Nifty/Bank Nifty."""
 import json
 import os
 import re
@@ -8,13 +7,28 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+import yfinance as yf
+
 from common import load, save
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 SITE = os.environ.get("SITE_URL", "https://punkesh93.github.io/india-bias-dashboard/")
 IST = timezone(timedelta(hours=5, minutes=30))
-NAMES = {"SENSEX": "Sensex", "NIFTY": "Nifty 50", "BANKNIFTY": "Bank Nifty"}
+UA = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
+    "Content-Type": "application/json",
+}
+TV_SYMBOLS = {
+    "SENSEX": "BSE:SENSEX",
+    "NIFTY": "NSE:NIFTY",
+    "BANKNIFTY": "NSE:BANKNIFTY",
+}
+YF_TICKERS = {
+    "SENSEX": "^BSESN",
+    "NIFTY": "^NSEI",
+    "BANKNIFTY": "^NSEBANK",
+}
 
 
 def inr(x, d=0):
@@ -27,21 +41,19 @@ def inr(x, d=0):
     return ("-" if x < 0 else "") + i + ("." + f if f else "")
 
 
-def px(prices, key):
-    rows = ((prices.get("series") or {}).get(key) or {}).get("rows", [])
-    if len(rows) < 2:
-        return None, None
-    return rows[-1]["c"], (rows[-1]["c"] / rows[-2]["c"] - 1) * 100
-
-
 def _send_raw(text):
     if os.environ.get("DRY_RUN"):
         print(text)
-        return
+        return False
     if not TOKEN or not CHAT:
         print("Telegram secrets not set - skipping.")
-        return
-    data = urllib.parse.urlencode({"chat_id": CHAT, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"}).encode()
+        return False
+    data = urllib.parse.urlencode({
+        "chat_id": CHAT,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": "true",
+    }).encode()
     try:
         with urllib.request.urlopen(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data=data, timeout=30) as r:
             res = json.loads(r.read().decode())
@@ -59,195 +71,208 @@ def _d(s):
         return str(s or "")
 
 
-def phase_line(d, S):
-    k, up = d.get("kind"), d.get("side") == "PDH"
-    if k == "rejection":
-        return (
-            f"🪤 Trap: first hour mein price pichhle session ke {'high' if up else 'low'} {inr(d.get('level'))} ke {'upar' if up else 'neeche'} gaya, phir wapas range ke andar aa gaya.\n"
-            f"📚 History (Proven): aise din {S.get('daily_rej', '71%')} baar close range ke andar hua, vs {S.get('daily_brk', '26%')} jab break tika raha. Ye close ki jagah hai, trade result nahi."
-        )
-    if k == "held":
-        return (
-            f"🚀 Breakout: first hour mein price pichhle session ke {'high' if up else 'low'} {inr(d.get('level'))} ke {'upar' if up else 'neeche'} gaya aur bahar tika raha.\n"
-            f"📚 History (Proven): aise din sirf {S.get('daily_brk', '26%')} baar close wapas range ke andar hua, vs {S.get('daily_rej', '71%')} trap dinon mein."
-        )
-    if k == "both":
-        return "↔️ Dono side sweep: first hour mein pichhle session ke high aur low dono taraf liquidity sweep hui."
-    if k == "inside":
-        return (
-            f"📦 Range ke andar: first hour (09:15–10:15) pichhle session ki range "
-            f"(low {inr(d.get('pdl'))} · high {inr(d.get('pdh'))}) ke andar hi raha."
-        )
-    return "First hour (09:15–10:15) abhi complete nahi hua."
+def _fetch_tv():
+    body = json.dumps({
+        "symbols": {"tickers": list(TV_SYMBOLS.values()), "query": {"types": []}},
+        "columns": ["close", "high", "low", "open", "change", "change_abs"],
+    }).encode()
+    req = urllib.request.Request("https://scanner.tradingview.com/global/scan", data=body, headers=UA)
+    with urllib.request.urlopen(req, timeout=15) as r:
+        d = json.loads(r.read().decode())
+    return {x["s"]: x["d"] for x in d.get("data", []) if x.get("d")}
 
 
-def gap_line(d, S, key):
-    if not d.get("gap_adr") or d["gap_adr"] < 0.2:
+def _fetch_yf(ticker):
+    h = yf.Ticker(ticker).history(period="7d", interval="1d", auto_adjust=False)
+    h = h.dropna(subset=["Open", "High", "Low", "Close"])
+    h = h[h["High"] > h["Low"]]
+    if len(h) < 2:
         return None
-    gs = (S.get("gaps") or {}).get(key) or {}
-    g_pts = f"{'+' if d['gap'] > 0 else '-'}{inr(abs(d['gap']))} pts"
-    if d.get("gap_filled"):
-        return f"Opening gap {g_pts} bhar gaya ✓ (price pichhle close {inr(d['prev_close'])} tak wapas aaya)"
-    extra = f"\n📚 History (chhota real edge — Proven): {gs['fill']}% din same day touch hota hai vs {gs['control']}% normal." if gs else ""
-    return f"Opening gap {g_pts} abhi bharna baaki (pichhla close {inr(d['prev_close'])})" + extra
+    cur, prev = h.iloc[-1], h.iloc[-2]
+    return {
+        "date": h.index[-1].strftime("%Y-%m-%d"),
+        "c": float(cur["Close"]),
+        "h": float(cur["High"]),
+        "l": float(cur["Low"]),
+        "prev_c": float(prev["Close"]),
+        "prev_h": float(prev["High"]),
+        "prev_l": float(prev["Low"]),
+    }
 
 
+def _from_prices(prices, key):
+    rows = ((prices.get("series") or {}).get(key) or {}).get("rows", [])
+    if len(rows) < 2:
+        return None
+    cur, prev = rows[-1], rows[-2]
+    return {
+        "date": cur.get("t"),
+        "c": float(cur["c"]),
+        "h": float(cur["h"]),
+        "l": float(cur["l"]),
+        "prev_c": float(prev["c"]),
+        "prev_h": float(prev["h"]),
+        "prev_l": float(prev["l"]),
+    }
 
-def trend_label(vh):
-    if not vh:
-        return ""
-    t = vh.split("—")[0].strip()
-    for base in ("Rally", "Drop", "Consolidation"):
-        if t.startswith(base):
-            return base
-    return t
+
+def _confirmed_quote(key, prices, tv_data):
+    """Fetch fresh close and confirm against a second source (TradingView exchange feed)."""
+    yf_q = None
+    try:
+        yf_q = _fetch_yf(YF_TICKERS[key])
+    except Exception as e:
+        print(f"YF fetch failed for {key}: {e}")
+    if yf_q is None:
+        yf_q = _from_prices(prices, key)
+
+    tv_sym = TV_SYMBOLS[key]
+    tv_row = tv_data.get(tv_sym)
+    if tv_row and tv_row[0] is not None:
+        tv_c = float(tv_row[0])
+        tv_h = float(tv_row[1]) if tv_row[1] is not None else None
+        tv_l = float(tv_row[2]) if tv_row[2] is not None else None
+        tv_pct = float(tv_row[4]) if tv_row[4] is not None else None
+        tv_abs = float(tv_row[5]) if tv_row[5] is not None else None
+
+        if yf_q and yf_q["c"] > 0:
+            diff_pct = abs(tv_c - yf_q["c"]) / tv_c
+            if diff_pct > 0.0015:
+                print(f"{key} close mismatch: YF {yf_q['c']:.2f} vs TV {tv_c:.2f} -> using TV official close")
+            else:
+                print(f"{key} close confirmed: YF {yf_q['c']:.2f} / TV {tv_c:.2f}")
+            return {
+                "date": yf_q["date"],
+                "c": tv_c,
+                "h": tv_h if tv_h is not None else yf_q["h"],
+                "l": tv_l if tv_l is not None else yf_q["l"],
+                "chg_abs": tv_abs if tv_abs is not None else (tv_c - yf_q["prev_c"]),
+                "chg_pct": tv_pct if tv_pct is not None else ((tv_c / yf_q["prev_c"] - 1) * 100),
+                "prev_h": yf_q["prev_h"],
+                "prev_l": yf_q["prev_l"],
+            }
+        return {
+            "date": datetime.now(IST).strftime("%Y-%m-%d"),
+            "c": tv_c,
+            "h": tv_h,
+            "l": tv_l,
+            "chg_abs": tv_abs,
+            "chg_pct": tv_pct,
+            "prev_h": None,
+            "prev_l": None,
+        }
+
+    if yf_q:
+        print(f"{key} using single source (YF/prices.json): {yf_q['c']:.2f}")
+        return {
+            "date": yf_q["date"],
+            "c": yf_q["c"],
+            "h": yf_q["h"],
+            "l": yf_q["l"],
+            "chg_abs": yf_q["c"] - yf_q["prev_c"],
+            "chg_pct": (yf_q["c"] / yf_q["prev_c"] - 1) * 100,
+            "prev_h": yf_q["prev_h"],
+            "prev_l": yf_q["prev_l"],
+        }
+    return None
 
 
 def main():
-    T = (load("traps.json", {}) or {})
-    I, S = T.get("instruments") or {}, T.get("stats") or {}
-    N = (load("narrative.json", {}) or {}).get("instruments") or {}
-    Dj = load("direction.json", {}) or {}
     prices = load("prices.json", {}) or {}
-    K, st = I.get("SENSEX") or {}, N.get("SENSEX") or {}
-    dkey = (K.get("daily") or {}).get("date") or datetime.now(IST).strftime("%Y-%m-%d")
+    T = load("traps.json", {}) or {}
+    K = (T.get("instruments") or {}).get("SENSEX") or {}
+    Dj = load("direction.json", {}) or {}
     state = load("alert_state.json", {}) or {}
+
     hm_now = datetime.now(IST).strftime("%H:%M")
-    if not os.environ.get("FORCE") and "09:00" <= hm_now < "15:35":
-        print(f"Market hours ({hm_now} IST) - evening brief waits until after 15:35.")
+    if not os.environ.get("FORCE") and "09:00" <= hm_now < "15:45":
+        print(f"Market hours ({hm_now} IST) - evening brief waits until after 15:45.")
         return
+
+    tv_data = {}
+    try:
+        tv_data = _fetch_tv()
+    except Exception as e:
+        print("TradingView fetch failed:", e)
+
+    sx = _confirmed_quote("SENSEX", prices, tv_data)
+    if not sx:
+        print("No Sensex data available - skipping.")
+        return
+
+    dkey = sx.get("date") or (K.get("daily") or {}).get("date") or datetime.now(IST).strftime("%Y-%m-%d")
     if not os.environ.get("FORCE") and state.get("evening") == dkey:
         print(f"Evening brief for {dkey} already sent - nothing sent.")
         return
 
-    blocks = []
+    chg_pts = round(sx["chg_abs"]) if sx.get("chg_abs") is not None else 0
+    chg_sign = "+" if chg_pts >= 0 else "-"
+    chg_pct_s = f"{sx['chg_pct']:+.2f}%" if sx.get("chg_pct") is not None else ""
+    title = f"🌙 <b>Sensex · {_d(dkey)} · {inr(sx['c'])} ({chg_sign}{inr(abs(chg_pts))} pts, {chg_pct_s})</b>"
 
-    c, chg = px(prices, "SENSEX")
-    blocks.append([f"🌙 <b>Sensex ({_d(dkey)})</b> {inr(c)} ({chg:+.2f}%)" if c else f"🌙 <b>Sensex ({_d(dkey)})</b>"])
-
-    rows = ((prices.get("series") or {}).get("SENSEX") or {}).get("rows", [])
-    today_row = rows[-1] if rows else {}
-    prev_row = rows[-2] if len(rows) >= 2 else {}
-    c_val = today_row.get("c")
-    h_val = today_row.get("h")
-    l_val = today_row.get("l")
-    ph = prev_row.get("h") or (K.get("daily") or {}).get("pdh")
-    pl = prev_row.get("l") or (K.get("daily") or {}).get("pdl")
-
-    aaj_lines = ["Aaj kya hua"]
-    if ph is not None and pl is not None and c_val is not None:
-        if c_val > ph:
-            aaj_lines.append(f"Close previous day ke high ({inr(ph)}) ke upar")
-            if h_val is not None:
-                aaj_lines.append(f"Day ka high: {inr(h_val)}")
-        elif c_val < pl:
-            aaj_lines.append(f"Close previous day ke low ({inr(pl)}) ke neeche")
-            if l_val is not None:
-                aaj_lines.append(f"Day ka low: {inr(l_val)}")
+    ph = sx.get("prev_h") or (K.get("daily") or {}).get("pdh")
+    pl = sx.get("prev_l") or (K.get("daily") or {}).get("pdl")
+    range_line = f"Range: {inr(sx['l'])} - {inr(sx['h'])}."
+    if ph is not None and pl is not None:
+        if sx["c"] > ph:
+            pos = "above"
+        elif sx["c"] < pl:
+            pos = "below"
         else:
-            aaj_lines.append(f"Close previous day ki range ({inr(pl)} – {inr(ph)}) ke andar")
-            if h_val is not None:
-                aaj_lines.append(f"Day ka high: {inr(h_val)}")
-    blocks.append(aaj_lines)
+            pos = "inside"
+        range_line += f" Closed {pos} the previous day's range."
 
-    if st.get("verdict_hi"):
-        blocks.append([f"Bada trend: {trend_label(st['verdict_hi'])}"])
+    measured = []
+    try:
+        from daytype import flags
+        for ln in flags("evening"):
+            if len(measured) < 2:
+                measured.append(ln)
+    except Exception as e:
+        print("day-type skipped:", e)
 
-    rs = load("range_stats.json", {}) or {}
-    ns = rs.get("next_session") or {}
-    nc = ns.get("close_in_range_pct", 65)
-    nf = ns.get("full_hl_in_range_pct", 40)
     nx = Dj.get("next") or {}
-    if nx.get("high70"):
-        blocks.append([
-            f"Kal ka range (andaza): {inr(nx['low70'])} - {inr(nx['high70'])}",
-            f"• ~{nc}% dinon mein close is range ke andar raha",
-            f"• Poora din andar sirf ~{nf}% dinon mein raha",
-        ])
+    next_range_line = None
+    if nx.get("high70") and nx.get("low70"):
+        next_range_line = f"Next session expected range: {inr(nx['low70'])} - {inr(nx['high70'])}."
+        if len(measured) < 2:
+            rs = load("range_stats.json", {}) or {}
+            ns = rs.get("next_session") or {}
+            nc = ns.get("close_in_range_pct", 65)
+            nf = ns.get("full_hl_in_range_pct", 40)
+            measured.append(
+                f"Measured: price closes inside this range in {nc} of 100 days; usual {nf} stay inside all day. "
+                f"Most sessions close inside, though intraday swings often step outside."
+            )
 
-    F = K.get("focus") or {}
-    a, b = (F.get("above") or [None])[0], (F.get("below") or [None])[0]
-    lv = [x for x in (f"↑ {inr(a['price'])} (liquidity above highs)" if a else "", f"↓ {inr(b['price'])} (liquidity below lows)" if b else "") if x]
-    if lv:
-        blocks.append(["Key levels: " + " · ".join(lv)])
+    nf_q = _confirmed_quote("NIFTY", prices, tv_data)
+    bn_q = _confirmed_quote("BANKNIFTY", prices, tv_data)
+    idx_parts = []
+    if nf_q and nf_q.get("chg_pct") is not None:
+        idx_parts.append(f"Nifty 50: {inr(nf_q['c'])} ({nf_q['chg_pct']:+.2f}%)")
+    if bn_q and bn_q.get("chg_pct") is not None:
+        idx_parts.append(f"Bank Nifty: {inr(bn_q['c'])} ({bn_q['chg_pct']:+.2f}%)")
 
-    view = next((w for w in st.get("watch_hi", []) if "View change" in w or "daily close" in w), None)
-    if view:
-        m = re.search(r"daily close ([\d,]+).*(?:ke )?(neeche|upar)", view)
-        if m:
-            blocks.append([f"Trend label tab badlega jab daily close {m.group(1)} ke {m.group(2)} ho."])
-        else:
-            blocks.append([view])
+    lines = [title, "", range_line]
+    if next_range_line:
+        lines.append(next_range_line)
+    if measured:
+        lines.append("")
+        lines.extend(measured[:2])
+    if idx_parts:
+        lines.append("")
+        lines.append(" | ".join(idx_parts) + ".")
+    lines.append("Next message: pre-open, about 08:55 IST.")
+    lines.extend(["", f'<a href="{SITE}">Full map</a> · <i>education only, not advice</i>'])
 
-    w = K.get("weekly") or {}
-    wk_lbl = f" ({_d(w.get('week_start'))})" if w.get("week_start") else ""
-    if w.get("kind") == "rejection":
-        side_w = "high" if w.get("side") == "PWH" else "low"
-        blocks.append([
-            f"Week{wk_lbl}: pichhle week ka official {side_w} {inr(w.get('level'))} sweep hua, "
-            f"phir price range ke {'andar wapas aaya (trap)' if w.get('back_inside') else 'bahar hi raha'}"
-        ])
-    elif w.get("kind") == "held":
-        side_w = "high" if w.get("side") == "PWH" else "low"
-        dir_w = "upar" if w.get("side") == "PWH" else "neeche"
-        blocks.append([
-            f"Week{wk_lbl}: pichhle week ka official {side_w} {inr(w.get('level'))} toota aur price {dir_w} tika hua hai (trap nahi)"
-        ])
-
-    wl = {k: v for k, v in (Dj.get("watch_live") or {}).items() if v.get("n")}
-    if wl:
-        watch_lines = ["Watch record (live, proven nahi; sample abhi bahut chhota)"]
-        for k, v in wl.items():
-            watch_lines.append(f"• {k.replace('w_', '')}: {v['n']} baar aaya, {v['hit']} baar sahi")
-        blocks.append(watch_lines)
-
-    idx_lines = []
-    for key in ("NIFTY", "BANKNIFTY"):
-        c2, chg2 = px(prices, key)
-        if c2:
-            idx_lines.append(f"{NAMES[key]} {inr(c2)} ({chg2:+.2f}%)")
-    if idx_lines:
-        blocks.append(idx_lines)
-
-    blocks.append(["Agla update: 10:15 ke baad"])
-
-    items = sorted(sorted((load("news.json", {}) or {}).get("items", []), key=lambda x: x.get("time") or "", reverse=True), key=lambda x: -x.get("w", 0))
-    if items and items[0].get("w", 0) >= 3:
-        blocks.append([f'📰 <a href="{items[0]["link"]}">{html.escape(items[0]["title"])}</a>'])
-
-    blocks.append([f'<a href="{SITE}">Full map</a> · <i>education only, not advice</i>'])
-
-    message = "\n\n".join("\n".join(b) for b in blocks if b)
+    message = "\n".join(lines)
     if send(message):
         state["evening"] = dkey
         save("alert_state.json", state)
 
 
-
-# ---- wording helpers ----
-def _relabel(text):
-    text = re.sub(r"\b(?:Next session|Tomorrow) ka direction 10:15 ke baad(?: clear hoga)?\.?\s*", "", text)
-    return text
-
-def _polish_text(text):
-    try:
-        from hinglish import polish
-        return polish(text)
-    except Exception as e:
-        print("hinglish polish skipped:", e)
-        return text
-
-def _dt_add(text, mode):
-    try:
-        from daytype import add_to
-        return add_to(text, mode)
-    except Exception as e:
-        print("day-type skipped:", e)
-        return text
-
-
 def send(text, *args, **kwargs):
-    return _send_raw(_polish_text(_relabel(_dt_add(text, "evening"))), *args, **kwargs)
+    return _send_raw(text, *args, **kwargs)
 
 
 if __name__ == "__main__":
