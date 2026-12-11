@@ -1,12 +1,9 @@
 {
  "mode": "preopen",
- "time": "2026-12-10 08:45",
- "session": "2026-12-09",
- "range_x_atr": 0.61,
- "nr7": true,
- "india_vix_chg": 0.0014,
- "lines": [
-  "📊 Day type (data se proven):",
-  "• Previous day pichhle 7 dinon mein sabse chhota din tha (NR7). Aise din ke baad aane wale 100 sessions mein se ~12 seek & destroy hote hain — price pehle ek taraf, phir doosri taraf ke stops le jaata hai (normal: ~7). Matlab: aaj chop ka risk zyada hai."
- ]
+ "time": "2026-12-11 08:45",
+ "session": "2026-12-10",
+ "range_x_atr": 0.88,
+ "nr7": false,
+ "india_vix_chg": 0.0048,
+ "lines": []
 }
