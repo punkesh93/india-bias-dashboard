@@ -162,6 +162,23 @@ def main():
     hl_check = check_latest_hl("^BSESN", S.index[-1].strftime("%Y-%m-%d"), ph, pl)
     adr = float((S["High"] - S["Low"]).iloc[-20:].mean())
     prev_date = f"{S.index[-1]:%d %b}"
+    wk = os.environ.get("WORKER_KEY")
+    if wk:
+        try:
+            base = "https://market-pulse.punkesh93.workers.dev"
+            q_ = json.loads(urllib.request.urlopen(urllib.request.Request(f"{base}/quote?key={wk}", headers=UA), timeout=20).read().decode())
+            sx = ((q_.get("live") or {}).get("idx") or {}).get("SENSEX") or {}
+            b_ = json.loads(urllib.request.urlopen(urllib.request.Request(f"{base}/bars?date={today}&days=4&key={wk}", headers=UA), timeout=60).read().decode()).get("bars", [])
+            days_ = {}
+            for t_, o_, h_, l_, c_ in b_:
+                d_ = datetime.fromtimestamp(t_, IST).strftime("%Y-%m-%d")
+                if d_ < today: days_.setdefault(d_, []).append((h_, l_))
+            if days_ and sx.get("prevClose"):
+                ld = max(days_); ph = max(x[0] for x in days_[ld]); pl = min(x[1] for x in days_[ld]); pc = float(sx["prevClose"])
+                prev_date = datetime.strptime(ld, "%Y-%m-%d").strftime("%d %b")
+                print("yesterday from Worker:", ld, pc, ph, pl)
+        except Exception as e:
+            print("Worker yesterday unavailable:", e)
 
     q = {}
     try:
