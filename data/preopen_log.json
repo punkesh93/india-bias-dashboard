@@ -28,5 +28,11 @@
   "estimate": 85091,
   "actual_open": 84916,
   "error": 175
+ },
+ {
+  "date": "2026-12-16",
+  "estimate": 83346,
+  "actual_open": null,
+  "error": null
  }
 ]
