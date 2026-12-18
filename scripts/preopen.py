@@ -60,7 +60,7 @@ def _us_lines(us):
     if parts:
         d_lbl = f" ({_d(us_date)})" if us_date else ""
         lines.append(f"US close{d_lbl}: " + ", ".join(parts) + ".")
-        lines.append("This explains the gap, not what happens after the open.")
+        lines.append("US markets explain the opening gap, not what happens after it.")
     return lines
 
 
@@ -217,13 +217,9 @@ def main():
         side = "up" if gap >= 0 else "down"
         b = next((x for x in st.get("buckets", []) if x["size"] == study_size and x["side"] == side), None)
 
-        if b:
-            meaning = "Price often revisits the prior close." if b["fill"] >= 50 else "Price often stays away from the prior close."
-            measured.append(
-                f"Measured: {gap_size} gap {side} touches the prior close ({inr(pc)}) in {b['fill']} of 100 days; usual {gap_ctrl}. {meaning}"
-            )
+        # Gap-size line removed 18 Dec 2026: it rested on the estimated open, which missed by about 400 pts on average.
         measured.append(
-            "Measured: the first hour (09:15-10:15 IST) sets the day's high or low in 78 of 100 days; usual 27. Most sessions print one extreme in the opening hour."
+            "Measured: the 1st Hour (09:15-10:15 IST) sets the day's high or low on 78 of 100 days, against about 27 if price moved at random."
         )
 
         # Keep existing data/preopen.json schema intact for the dashboard
@@ -276,15 +272,8 @@ def main():
             return
 
     L = [f"🌅 <b>Sensex pre-open · {now:%d %b}</b>", ""]
-    if stale:
-        L.append("Estimate not reliable today: the overnight quote is stale.")
-    else:
-        side_word = "up" if gap >= 0 else "down"
-        L.append(f"Estimated open: about {inr(est)} (gap {side_word} {inr(abs(round(gap)))} pts from the official close {inr(pc)}).")
-        L.append(f"Gap size: {gap_size} ({r:.2f}x the 20-day average range).")
+    # Estimated open removed 18 Dec 2026 (average miss about 400 pts); the real open is in the 09:21 message. The estimate is still logged.
     L.append(f"Yesterday ({prev_date}): range {inr(pl)} - {inr(ph)}, official close {inr(pc)}.")
-    if check_line:
-        L.append(check_line)
 
     if measured:
         L.append("")
