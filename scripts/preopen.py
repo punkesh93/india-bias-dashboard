@@ -219,7 +219,7 @@ def main():
 
         # Gap-size line removed 18 Dec 2026: it rested on the estimated open, which missed by about 400 pts on average.
         measured.append(
-            "Measured: the 1st Hour (09:15-10:15 IST) sets the day's high or low on 78 of 100 days, against about 27 if price moved at random."
+            "Measured: the 1st Hour (09:15-10:15 IST) sets the day's high or low on 78 of 100 days. Part of that is chance: with each day's own moves shuffled into random order it is 53, against 73 for real days on the same measure."
         )
 
         # Keep existing data/preopen.json schema intact for the dashboard
