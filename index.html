@@ -1,143 +1,68 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#05070d">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Market Pulse">
-  <meta name="description" content="Smart-money view of Sensex, Nifty and Bank Nifty: liquidity, FII positioning, COT and ICT concepts in one place.">
-  <title>Market Pulse - India Smart Money</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=202612072325">
-  <link rel="stylesheet" href="ict.css?v=202612072325">
-  <link rel="stylesheet" href="mobile.css?v=202612072325">
-  <link rel="stylesheet" href="app.css?v=202612072325">
-  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-  <script src="mobile.js?v=202612072325"></script>
-  <script src="config.js?v=202612072325"></script>
-  <link rel="stylesheet" href="extra.css?v=202612072325">
-  <script>try{if(localStorage.getItem("mp_theme")!=="dark")document.documentElement.classList.add("light")}catch(e){document.documentElement.classList.add("light")}</script>
-</head>
-<body>
-<header class="appbar" id="appbar">
-  <div class="bar1">
-    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13h4l3-8 4 14 3-8h6"/></svg></div>
-    <div class="brand-name" id="brandName">Market Pulse</div>
-    <div class="mode" role="tablist" aria-label="Mode">
-      <button data-mode="simple" role="tab">Simple</button>
-      <button data-mode="pro" role="tab">Pro</button>
-    </div>
-    <button id="themeBtn" class="iconbtn" aria-label="Theme" title="Light / dark">◐</button><button class="iconbtn" id="learnBtn" aria-label="Learn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
-    </button>
-  </div>
-  <div class="bar2">
-    <div class="idxbar" id="idxbar"></div>
-    <div class="fresh" id="fresh"><span class="dot"></span><span id="freshTxt">…</span></div>
-  </div>
-  <nav class="psub" id="psub">
-    <a href="#today">Story</a>
-    <a href="#global">Global</a><a href="#india">FII vs Retail</a><a href="#chart">Chart</a><a href="#kahani">Story</a><a href="#trapwatch">Trap Watch</a><a href="#levels">Levels</a><a href="#scanner">Heavyweights</a><a href="#news">News</a><a href="#intraday">Intraday</a><a href="#backtest">Proven</a><a href="#guide">Guide</a>
-  </nav>
-</header>
-
-<main class="wrap">
-  <section class="view" id="view-simple"><div id="simple"><div class="s-card skeleton">Loading data…</div></div></section>
-
-  <section class="view" id="view-pro">
-    <p class="pro-note">Detailed analysis · <span id="updated"></span></p>
-
-    <section id="today">
-      <div class="sec-head"><h2>Today's story</h2><p>Where price is coming from, what it is doing, what comes next.</p></div>
-      <div class="tabs" id="instTabs"></div>
-      <div id="story"></div>
-    </section>
-
-    <section id="ict" hidden></section>
-
-    <section id="bias" hidden>
-      <div class="sec-head"><h2>Bias at a glance</h2><p>Each cell is a vote count across signals. Tap a cell to see every vote.</p></div>
-      <div class="bwrap"><div id="biasGrid"></div></div>
-      <div id="votes" class="card hidden"></div>
-    </section>
-
-    <section id="global">
-      <div class="sec-head"><h2>Global money flow</h2><p>Commercial hedger positioning in markets that drive Indian equities (CFTC, weekly).</p></div>
-      <div id="cotCards" class="grid3"></div>
-      <div class="card">
-        <div class="row">
-          <select id="cotSel"></select>
-          <select id="cotLb"><option value="26">26-week range</option><option value="52" selected>52-week range</option><option value="156">3-year range</option></select>
-          <div class="legend"><span><i style="background:#ef4444"></i>Commercials</span><span><i style="background:#22c55e"></i>Large specs</span><span><i style="background:#3b82f6"></i>Small specs</span></div>
-        </div>
-        <div id="cotNet" class="chart"></div>
-        <div id="cotIdx" class="chart small"></div>
-      </div>
-    </section>
-
-    <section id="india">
-      <div class="sec-head"><h2>FII vs Retail</h2><p>NSE participant-wise open interest - India's daily equivalent of the COT report.</p></div>
-      <div id="poiCards" class="grid4"></div>
-      <div class="card">
-        <div class="row">
-          <select id="poiSeg"><option value="fut">Index futures (net)</option><option value="opt">Index options (directional net)</option></select>
-          <div class="legend"><span><i style="background:#f59e0b"></i>FII</span><span><i style="background:#a855f7"></i>DII</span><span><i style="background:#3b82f6"></i>Client</span><span><i style="background:#22c55e"></i>Pro</span><span><i style="background:#e2e8f0"></i>Nifty</span></div>
-        </div>
-        <div id="poiChart" class="chart"></div>
-      </div>
-    </section>
-
-    <section id="chart">
-      <div class="sec-head"><h2>Price map</h2><p>Dashed lines: previous week (PW), month (PM) and quarter (PQ) highs and lows.</p></div>
-      <div class="card"><div class="row"><select id="pxSel"></select></div><div id="pxChart" class="chart tall"></div></div>
-    </section>
-
-    <section id="kahani"></section>
-
-    <section id="trapwatch"></section>
-
-    <section id="levels"></section>
-
-    <section id="scanner"></section>
-
-    <section id="news"></section>
-
-    <section id="intraday"></section>
-
-    <section id="backtest"></section>
-
-    <section id="guide">
-      <div class="sec-head"><h2>How to read Pro</h2></div>
-      <div class="guide">
-        <div class="card"><b class="n">1</b><h3>Top-down</h3><p>Yearly and Quarterly define the higher-timeframe draw. Trade Monthly and Weekly in that direction.</p></div>
-        <div class="card"><b class="n">2</b><h3>Liquidity first</h3><p>Target the nearest unswept external liquidity. Look for entries at internal liquidity (FVG, order block, equilibrium), not at the highs.</p></div>
-        <div class="card"><b class="n">3</b><h3>Who is driving</h3><p>FIIs covering while retail sells supports the move. FIIs adding shorts into a rally is a warning.</p></div>
-        <div class="card"><b class="n">4</b><h3>Confirm</h3><p>SMT across Sensex, Nifty and Bank Nifty plus the COT backdrop, then your intraday entry model.</p></div>
-      </div>
-    </section>
-  </section>
-
-  <section class="view" id="view-learn"><div id="learn"></div></section>
-</main>
-<!-- legacy marker so the retired mobile cell never re-adds its nav: class="mnav" -->
-<footer class="foot" id="foot"></footer>
-
-<script src="app.js?v=202612072325"></script>
-<script src="ict.js?v=202612072325"></script>
-<script src="pro_extra.js?v=202612072325"></script>
-<script src="final.js?v=202612072325"></script>
-<script src="scan.js?v=202612072325"></script>
-<script src="story.js?v=202612072325"></script>
-<script src="labelfix.js?v=202612072325"></script>
-<script src="chartmap.js?v=202612072325"></script>
-<script src="simple.js?v=202612072325"></script>
-<script src="tabs.js?v=202612072325"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Third Lens: learn to see the market</title><meta name="description" content="Popular chart ideas tested on 843 Sensex sessions. See what held up and what did not. Free course in Hindi on Telegram."><link rel="canonical" href="https://punkesh93.github.io/india-bias-dashboard/"><meta name="theme-color" content="#eceee9">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"><meta property="og:type" content="website"><meta property="og:title" content="Third Lens: learn to see the market"><meta property="og:url" content="https://punkesh93.github.io/india-bias-dashboard/"><meta property="og:description" content="Popular chart ideas, tested on 843 Sensex sessions. See what held up and what did not."><meta property="og:image" content="https://i.ytimg.com/vi/LQIBWGyJjW0/hqdefault.jpg"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="brand" href="./"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#1c1f1b" stroke-width="3"/><circle cx="20" cy="20" r="6.5" fill="#2e9e4f"/><path d="M20 3v7M37 20h-7M20 37v-7M3 20h7" stroke="#1c1f1b" stroke-width="2.4" stroke-linecap="round"/></svg> Third Lens</a><nav aria-label="Sections"><a href="#results">Results</a><a href="#method">Method</a><a href="#inside">Inside</a><a href="#faq">Questions</a></nav><a class="btn solid" href="https://t.me/ICTMarketPulseBot">Start on Telegram</a></div></header>
+<main id="main">
+<section class="hero" style="border-top:0"><div class="wrap">
+ <div><p class="tag">See what two eyes miss.</p>
+  <h1>Don't predict the market. Learn to see it.</h1>
+  <p class="sub">Third Lens tests popular chart ideas on 843 Sensex sessions and shows you only what held up, with the numbers. The ideas that failed are listed too.</p>
+  <div class="cta"><a class="btn solid" href="https://t.me/ICTMarketPulseBot">Start free on Telegram</a><a class="btn" href="#course">Watch the 7-minute intro</a></div></div>
+ <figure class="lensfig"><svg id="lens" viewBox="0 0 640 440" role="img" tabindex="0" aria-label="A Sensex-style chart. Outside the lens, stories like 'smart money trap' are blurred. Inside the lens, the counted facts are sharp: yesterday's high was taken and lost within 15 minutes, and on 48 of 100 such days the other side follows."></svg>
+  <figcaption>Stories blur. Counts stay sharp. Move the lens, or drag it on your phone.</figcaption></figure>
+</div></section>
+<section id="results"><div class="wrap">
+ <h2>What 843 sessions said</h2>
+ <p class="lede">More than 40 popular ideas were turned into exact rules and counted on Sensex from July 2023 to December 2026. Each is compared with something fair, not with a coin toss. Here are some from each side.</p>
+ <table class="ledger"><caption>What held up</caption><thead><tr><th>The idea</th><th>Our count against the fair comparison</th><th><span class="skip">Verdict</span></th></tr></thead><tbody><tr><td class="idea">A day closes near its high. The next day trades above that high before it trades below the low.</td><td class="bars-cell"><div class="bars"><div class="bar" style="--v:80%;--c:var(--green)"><i></i><b>80 of 100 such days</b></div><div class="bar base" style="--v:34%"><i></i><b>34 on other days</b></div></div></td><td class="mark ok" aria-label="Held up">✓</td></tr><tr><td class="idea">At 10:15, price sits in the top quarter of the 1st Hour range. The 1st Hour high breaks before the low.</td><td class="bars-cell"><div class="bars"><div class="bar" style="--v:86%;--c:var(--green)"><i></i><b>86 of 100</b></div><div class="bar base" style="--v:31%"><i></i><b>31 from other positions</b></div></div></td><td class="mark ok" aria-label="Held up">✓</td></tr><tr><td class="idea">Yesterday's high or low is taken, and price is back inside within 15 minutes. The other side is taken later.</td><td class="bars-cell"><div class="bars"><div class="bar" style="--v:48%;--c:var(--green)"><i></i><b>48 of 100</b></div><div class="bar base" style="--v:30%"><i></i><b>30 when the break holds</b></div></div></td><td class="mark ok" aria-label="Held up">✓</td></tr><tr><td class="idea">The midday range (12:00 to 13:30) fails after 13:30. Its other end is reached by the close.</td><td class="bars-cell"><div class="bars"><div class="bar" style="--v:25%;--c:var(--green)"><i></i><b>25 of 100</b></div><div class="bar base" style="--v:9%"><i></i><b>9 when the break holds</b></div></div></td><td class="mark ok" aria-label="Held up">✓</td></tr></tbody></table>
+ <table class="ledger"><caption>What did not</caption><thead><tr><th>The idea</th><th>Our count against the fair comparison</th><th><span class="skip">Verdict</span></th></tr></thead><tbody><tr><td class="idea">Fibonacci OTE: a pullback to 61.8% of a strong move resumes the move.</td><td class="bars-cell"><div class="bars"><div class="bar" style="--v:35%;--c:var(--red)"><i></i><b>35 of 100</b></div><div class="bar base" style="--v:38%"><i></i><b>38 for a random walk</b></div></div></td><td class="mark bad" aria-label="Did not hold up">✗</td></tr><tr><td class="idea">New Week Opening Gap: price returns to its midpoint during the week.</td><td class="bars-cell"><div class="bars"><div class="bar" style="--v:83%;--c:var(--red)"><i></i><b>83 of 100</b></div><div class="bar base" style="--v:80%"><i></i><b>80 for any level that far away</b></div></div></td><td class="mark bad" aria-label="Did not hold up">✗</td></tr><tr><td class="idea">Fair value gap: price bounces on its first return to the gap.</td><td class="bars-cell"><div class="bars"><div class="bar" style="--v:52%;--c:var(--red)"><i></i><b>52 of 100</b></div><div class="bar base" style="--v:51%"><i></i><b>51 for the same move without a gap</b></div></div></td><td class="mark bad" aria-label="Did not hold up">✗</td></tr><tr><td class="idea">The weekly opening price divides the week: it closes on the side held after two days.</td><td class="bars-cell"><div class="bars"><div class="bar" style="--v:73%;--c:var(--red)"><i></i><b>73 of 100</b></div><div class="bar base" style="--v:71%"><i></i><b>71 for an ordinary price</b></div></div></td><td class="mark bad" aria-label="Did not hold up">✗</td></tr><tr><td class="idea">Judas swing: a false move against the open, then a reclaim, and the day closes on the reclaimed side.</td><td class="bars-cell"><div class="bars"><div class="bar" style="--v:67%;--c:var(--red)"><i></i><b>67 of 100</b></div><div class="bar base" style="--v:70%"><i></i><b>70 without the false move</b></div></div></td><td class="mark bad" aria-label="Did not hold up">✗</td></tr></tbody></table>
+ <p class="note">Everything that held up is about liquidity and location: where price closed, where it sits in a range, and stops taken and given back. Fibonacci, gaps, opening prices and zones did not beat ordinary levels.</p>
+</div></section>
+<section id="method"><div class="wrap">
+ <h2>How an idea earns its place</h2>
+ <ol class="steps">
+  <li><h3>Write it down exactly</h3><p>Every idea becomes a rule a computer can check: which level, which time, what counts as success. The rule is saved before any result exists, so it can't be bent to fit.</p></li>
+  <li><h3>Compare it with something fair</h3><p>Beating 50 is not enough. A level must beat an ordinary level at the same distance. A Fibonacci pullback must beat what a random walk would do.</p></li>
+  <li><h3>Show the result either way</h3><p>If it holds before 2025 and since, it goes into the bot with its count. If it fails, it's listed as failed, with the numbers.</p></li>
+ </ol>
+</div></section>
+<section id="inside"><div class="wrap">
+ <h2>What's inside</h2>
+ <div class="row" id="course"><div class="video"><button data-id="LQIBWGyJjW0" aria-label="Play Module 0: share market from zero"><img src="https://i.ytimg.com/vi/LQIBWGyJjW0/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#1c1f1b"/></svg></span></button></div>
+  <div><h3>A course that starts from zero</h3><p>Module 0 explains the share market, Sensex, charts, candles, timeframes, orders and risk in eight short videos in Hindi. Then come lessons on reading a trading day, with practice questions on real past sessions.</p><a class="btn" href="https://t.me/ICTMarketPulseBot">Open the course on Telegram</a></div></div>
+ <div class="row flip"><div><h3>A bot that shows its working</h3><p>Ask it where Sensex stands and it answers against yesterday's levels and the 1st Hour range, with how often each situation played out before. Ask for the pattern library and it opens every tested idea, failed ones included, with past examples to study.</p><p class="note">Live views are in a private beta for invited members.</p></div>
+  <div class="phone" aria-label="Example conversation with the Third Lens bot"><div class="msg me">/now</div><div class="msg">Sensex 83,620. Yesterday's high (83,670) is already taken.
+Price is in the top third of today's range: if either end breaks before the close, it's the high 89 of 100 times.
+Only counted tendencies. Not advice.</div><div class="msg me">/pattern fib</div><div class="msg">✗ Fibonacci / OTE
+Pullback to 0.618: the move resumed 35 of 100 times. A random walk gives 38.
+Not a special level on Sensex.</div></div></div>
+ <div class="row"><div class="score"><h3>Example scorecard</h3><p class="note">A historical week, checked against counted tendencies.</p><ul>
+  <li><span>Monday: yesterday's high taken first (80 of 100)</span><span class="yes">held</span></li><li><span>Tuesday: back inside the range after an outside open (65)</span><span class="yes">held</span></li>
+  <li><span>Wednesday: 1st Hour low broke first (83)</span><span class="no">missed</span></li><li><span>Thursday: 1st Hour high broke first (86)</span><span class="yes">held</span></li>
+  <li><span>Friday: yesterday's low taken first (68)</span><span class="yes">held</span></li></ul><p><strong>4 of 5 held.</strong> That's what "80 of 100" looks like in a real week: usually, not always.</p></div>
+  <div><h3>Every Friday, the week as a story</h3><p>A short video walks through the week day by day: where each day opened, which stops were taken, where it closed, and whether each counted tendency held. The misses are shown with the hits.</p><p class="note">Public versions use weeks at least 30 days old.</p></div></div>
+</div></section>
+<section class="honest"><div class="wrap">
+ <h2>What Third Lens is not</h2>
+ <ul class="lede"><li>Not a tips or calls service. There are no buy or sell calls, entry levels, targets or stop-losses, for Sensex or any stock.</li>
+ <li>Not registered with SEBI yet. Nothing is sold until registration is complete.</li>
+ <li>Not a forecast. Every number is a historical count, and every count misses on some days.</li></ul>
+ <p class="lede">Most individual F&amp;O traders lose money, as SEBI's own studies show. Learn first, keep every loss small, and read the <a href="disclaimer.html">disclaimer</a>.</p>
+</div></section>
+<section id="faq"><div class="wrap">
+ <h2>Questions</h2>
+ <details><summary>Does Third Lens tell me what to buy or sell?</summary><p>No. It shows what happened after similar situations in the past, compared with a fair baseline. What you do with that is your decision.</p></details>
+ <details><summary>Is it registered with SEBI?</summary><p>Not yet. The registration process is under way. Until it is complete, Third Lens is education only and charges nothing.</p></details>
+ <details><summary>Can it predict where Sensex will go?</summary><p>No one can, reliably. Third Lens counts how often things happened before. A count like "86 of 100" also means 14 days went the other way, and you don't know in advance which kind of day it is.</p></details>
+ <details><summary>Why only Sensex?</summary><p>Counting one index deeply is more useful than counting many shallowly. Every number comes from minute-by-minute Sensex data checked against the exchange's daily figures.</p></details>
+ <details><summary>Why show ideas that failed?</summary><p>Because knowing what doesn't work saves you money. Many popular ideas sound convincing on a chart. On 843 sessions, most did no better than an ordinary price level.</p></details>
+ <details><summary>What does it cost?</summary><p>Nothing during the beta. Any paid service would start only after SEBI registration, with its terms published here first.</p></details>
+</div></section></main>
+<footer><div class="wrap"><a class="brand" href="./"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#1c1f1b" stroke-width="3"/><circle cx="20" cy="20" r="6.5" fill="#2e9e4f"/><path d="M20 3v7M37 20h-7M20 37v-7M3 20h7" stroke="#1c1f1b" stroke-width="2.4" stroke-linecap="round"/></svg> Third Lens by Punkesh</a>
+<nav aria-label="Policies"><a href="disclaimer.html">Disclaimer</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><a href="https://t.me/ICTMarketPulseBot">Contact on Telegram</a></nav>
+<p>Education only. Third Lens is not registered with SEBI and gives no buy or sell calls, targets or stop-losses. Every number on this site is a historical count, not a forecast.</p>
+<p>&copy; <span data-year>2026</span> Third Lens by Punkesh</p></div></footer><script src="assets/site.js" defer></script></body></html>

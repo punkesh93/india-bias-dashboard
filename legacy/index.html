@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Market Pulse">
+  <meta name="description" content="Smart-money view of Sensex, Nifty and Bank Nifty: liquidity, FII positioning, COT and ICT concepts in one place.">
+  <title>Market Pulse - India Smart Money</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=202612072325">
+  <link rel="stylesheet" href="ict.css?v=202612072325">
+  <link rel="stylesheet" href="mobile.css?v=202612072325">
+  <link rel="stylesheet" href="app.css?v=202612072325">
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="mobile.js?v=202612072325"></script>
+  <script src="config.js?v=202612072325"></script>
+  <link rel="stylesheet" href="extra.css?v=202612072325">
+  <script>try{if(localStorage.getItem("mp_theme")!=="dark")document.documentElement.classList.add("light")}catch(e){document.documentElement.classList.add("light")}</script>
+</head>
+<body>
+<header class="appbar" id="appbar">
+  <div class="bar1">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13h4l3-8 4 14 3-8h6"/></svg></div>
+    <div class="brand-name" id="brandName">Market Pulse</div>
+    <div class="mode" role="tablist" aria-label="Mode">
+      <button data-mode="simple" role="tab">Simple</button>
+      <button data-mode="pro" role="tab">Pro</button>
+    </div>
+    <button id="themeBtn" class="iconbtn" aria-label="Theme" title="Light / dark">◐</button><button class="iconbtn" id="learnBtn" aria-label="Learn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+    </button>
+  </div>
+  <div class="bar2">
+    <div class="idxbar" id="idxbar"></div>
+    <div class="fresh" id="fresh"><span class="dot"></span><span id="freshTxt">…</span></div>
+  </div>
+  <nav class="psub" id="psub">
+    <a href="#today">Story</a>
+    <a href="#global">Global</a><a href="#india">FII vs Retail</a><a href="#chart">Chart</a><a href="#kahani">Story</a><a href="#trapwatch">Trap Watch</a><a href="#levels">Levels</a><a href="#scanner">Heavyweights</a><a href="#news">News</a><a href="#intraday">Intraday</a><a href="#backtest">Proven</a><a href="#guide">Guide</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="view" id="view-simple"><div id="simple"><div class="s-card skeleton">Loading data…</div></div></section>
+
+  <section class="view" id="view-pro">
+    <p class="pro-note">Detailed analysis · <span id="updated"></span></p>
+
+    <section id="today">
+      <div class="sec-head"><h2>Today's story</h2><p>Where price is coming from, what it is doing, what comes next.</p></div>
+      <div class="tabs" id="instTabs"></div>
+      <div id="story"></div>
+    </section>
+
+    <section id="ict" hidden></section>
+
+    <section id="bias" hidden>
+      <div class="sec-head"><h2>Bias at a glance</h2><p>Each cell is a vote count across signals. Tap a cell to see every vote.</p></div>
+      <div class="bwrap"><div id="biasGrid"></div></div>
+      <div id="votes" class="card hidden"></div>
+    </section>
+
+    <section id="global">
+      <div class="sec-head"><h2>Global money flow</h2><p>Commercial hedger positioning in markets that drive Indian equities (CFTC, weekly).</p></div>
+      <div id="cotCards" class="grid3"></div>
+      <div class="card">
+        <div class="row">
+          <select id="cotSel"></select>
+          <select id="cotLb"><option value="26">26-week range</option><option value="52" selected>52-week range</option><option value="156">3-year range</option></select>
+          <div class="legend"><span><i style="background:#ef4444"></i>Commercials</span><span><i style="background:#22c55e"></i>Large specs</span><span><i style="background:#3b82f6"></i>Small specs</span></div>
+        </div>
+        <div id="cotNet" class="chart"></div>
+        <div id="cotIdx" class="chart small"></div>
+      </div>
+    </section>
+
+    <section id="india">
+      <div class="sec-head"><h2>FII vs Retail</h2><p>NSE participant-wise open interest - India's daily equivalent of the COT report.</p></div>
+      <div id="poiCards" class="grid4"></div>
+      <div class="card">
+        <div class="row">
+          <select id="poiSeg"><option value="fut">Index futures (net)</option><option value="opt">Index options (directional net)</option></select>
+          <div class="legend"><span><i style="background:#f59e0b"></i>FII</span><span><i style="background:#a855f7"></i>DII</span><span><i style="background:#3b82f6"></i>Client</span><span><i style="background:#22c55e"></i>Pro</span><span><i style="background:#e2e8f0"></i>Nifty</span></div>
+        </div>
+        <div id="poiChart" class="chart"></div>
+      </div>
+    </section>
+
+    <section id="chart">
+      <div class="sec-head"><h2>Price map</h2><p>Dashed lines: previous week (PW), month (PM) and quarter (PQ) highs and lows.</p></div>
+      <div class="card"><div class="row"><select id="pxSel"></select></div><div id="pxChart" class="chart tall"></div></div>
+    </section>
+
+    <section id="kahani"></section>
+
+    <section id="trapwatch"></section>
+
+    <section id="levels"></section>
+
+    <section id="scanner"></section>
+
+    <section id="news"></section>
+
+    <section id="intraday"></section>
+
+    <section id="backtest"></section>
+
+    <section id="guide">
+      <div class="sec-head"><h2>How to read Pro</h2></div>
+      <div class="guide">
+        <div class="card"><b class="n">1</b><h3>Top-down</h3><p>Yearly and Quarterly define the higher-timeframe draw. Trade Monthly and Weekly in that direction.</p></div>
+        <div class="card"><b class="n">2</b><h3>Liquidity first</h3><p>Target the nearest unswept external liquidity. Look for entries at internal liquidity (FVG, order block, equilibrium), not at the highs.</p></div>
+        <div class="card"><b class="n">3</b><h3>Who is driving</h3><p>FIIs covering while retail sells supports the move. FIIs adding shorts into a rally is a warning.</p></div>
+        <div class="card"><b class="n">4</b><h3>Confirm</h3><p>SMT across Sensex, Nifty and Bank Nifty plus the COT backdrop, then your intraday entry model.</p></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="view" id="view-learn"><div id="learn"></div></section>
+</main>
+<!-- legacy marker so the retired mobile cell never re-adds its nav: class="mnav" -->
+<footer class="foot" id="foot"></footer>
+
+<script src="app.js?v=202612072325"></script>
+<script src="ict.js?v=202612072325"></script>
+<script src="pro_extra.js?v=202612072325"></script>
+<script src="final.js?v=202612072325"></script>
+<script src="scan.js?v=202612072325"></script>
+<script src="story.js?v=202612072325"></script>
+<script src="labelfix.js?v=202612072325"></script>
+<script src="chartmap.js?v=202612072325"></script>
+<script src="simple.js?v=202612072325"></script>
+<script src="tabs.js?v=202612072325"></script>
+</body>
+</html>

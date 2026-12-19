@@ -284,7 +284,7 @@ def main():
         L.append("")
         L.extend(us_lines)
 
-    L.extend(["", f'<a href="{SITE}">Full map</a> · <i>education only, not advice</i>'])
+    L.extend(["", '<i>education only, not advice</i>'])
 
     if send("\n".join(L)):
         state["preopen"] = today
