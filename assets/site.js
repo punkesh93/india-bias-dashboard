@@ -49,7 +49,7 @@
   label(sharp, X(30), Y(Math.max(...bars.slice(30, 42).map(b => b.h))) - 8, '1st Hour', '#b07400', 12.5);
   el('circle', { cx: X(kS), cy: Y(bars[kS].h), r: 7, fill: 'none', stroke: '#1c1f1b', 'stroke-width': 2 }, sharp);
   label(sharp, X(kS) + 12, Y(bars[kS].h) - 16, 'Taken, then back inside', '#1c1f1b', 13.5); label(sharp, X(kS) + 12, Y(bars[kS].h) - 1, 'within 15 minutes', '#1c1f1b', 13.5);
-  label(sharp, X(kE) - 4, Y(yL) + 30, 'The other side follows on', '#1c1f1b', 13.5, 'end'); label(sharp, X(kE) - 4, Y(yL) + 46, '48 of 100 such days (30 when', '#1c1f1b', 13.5, 'end');
+  label(sharp, X(kE) - 4, Y(yL) + 30, "Today's low is taken next on", '#1c1f1b', 13.5, 'end'); label(sharp, X(kE) - 4, Y(yL) + 46, '48 of 100 such days (28 when', '#1c1f1b', 13.5, 'end');
   label(sharp, X(kE) - 4, Y(yL) + 62, 'the break holds)', '#1c1f1b', 13.5, 'end');
   const ring = el('g', {}); const r1 = el('circle', { r: 104, fill: 'none', stroke: '#1c1f1b', 'stroke-width': 3.2 }, ring); const r2 = el('circle', { r: 111, fill: 'none', stroke: '#e8a33d', 'stroke-width': 1.6 }, ring);
   const hd = el('line', { stroke: '#1c1f1b', 'stroke-width': 11, 'stroke-linecap': 'round' }, ring);
