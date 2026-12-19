@@ -47,7 +47,7 @@ def to_iso(s):
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Market Pulse education dashboard)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Third Lens education dashboard)"})
     with urllib.request.urlopen(req, timeout=15) as r:
         return r.read()
 
