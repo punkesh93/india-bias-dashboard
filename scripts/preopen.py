@@ -248,18 +248,9 @@ def main():
         print(f"source: {src} | GIFT {g[0]} vs ref {ref:.1f} -> {gp * 100:+.2f}% | est {round(est)}")
         check_line = _update_log(S, today, est_val=round(est))
 
-    if "vix" in us and us["vix"]["chg"] > VIX_SPIKE:
-        measured.append(
-            "Measured: after a US VIX spike, 36 of 100 days are trend days; usual 26. Expect a larger range today."
-        )
+    # removed 19 Dec 2026: old dashboard figure, not in the Third Lens number audit
 
-    try:
-        from daytype import flags
-        for dt_line in flags("preopen"):
-            if len(measured) < 3:
-                measured.append(dt_line)
-    except Exception as e:
-        print("day-type skipped:", e)
+    # removed 19 Dec 2026: old dashboard figure, not in the Third Lens number audit
     measured = measured[:3]
 
     state = load("alert_state.json", {}) or {}

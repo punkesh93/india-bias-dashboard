@@ -1,8 +1,8 @@
 name: Trap watch (morning)
 
 on:
-  schedule:
-    - cron: "15 5 * * 1-5"   # 10:45 IST backup (GitHub may be late; guards prevent repeats)
+#  schedule:   # disabled 19 Dec 2026: GitHub cron runs hours late
+#    - cron: "15 5 * * 1-5"   # 10:45 IST backup (GitHub may be late; guards prevent repeats)   # disabled 19 Dec 2026: GitHub cron runs hours late
   workflow_dispatch:
     inputs:
       force:

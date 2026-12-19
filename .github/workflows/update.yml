@@ -1,9 +1,9 @@
 name: Update dashboard
 
 on:
-  schedule:
-    - cron: "45 14 * * 1-5"   # 20:15 IST, Monday-Friday
-    - cron: "30 21 * * 5"     # 03:00 IST Saturday (new COT report)
+#  schedule:   # disabled 19 Dec 2026: GitHub cron runs hours late
+#    - cron: "45 14 * * 1-5"   # 20:15 IST, Monday-Friday   # disabled 19 Dec 2026: GitHub cron runs hours late
+#    - cron: "30 21 * * 5"     # 03:00 IST Saturday (new COT report)   # disabled 19 Dec 2026: GitHub cron runs hours late
   workflow_dispatch:
 
 permissions:
