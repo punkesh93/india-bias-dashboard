@@ -1,3 +1,5 @@
+import os as _os, sys as _sys
+if _os.environ.get('LEGACY_SEND') != '1': print('retired: Third Lens bot sends this now'); _sys.exit(0)
 """Morning brief at ~10:45, Zen style: Sensex phase, gap, bias and range; watch signals only if fired."""
 import html
 import json
